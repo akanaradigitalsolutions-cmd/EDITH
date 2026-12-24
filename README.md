@@ -1,0 +1,45 @@
+# EDITH 0.2 • Obsidian edition
+
+The dashboard runs locally. The EDITH Brain folder is the only persistent application store. Knowledge, task requests, decision records and the optional Telegram cursor are ordinary Markdown. No database, model, hosted service or Obsidian plugin is required. Obsidian can remain closed.
+
+## Run
+
+1. Extract the whole package into a private writable folder. Use Python 3.11 or later.
+2. On Mac, launch Start-EDITH.command or run `python3 edith.py` in that folder. Windows users can open Start-EDITH.cmd. Keep the terminal running and use the browser tab it opens. Keep its temporary address private. Ctrl+C stops the server.
+3. In Obsidian choose Open folder as vault and select EDITH Brain. On a fresh source checkout, start EDITH first to create an empty vault. The ZIP includes example notes.
+4. Type “Remember: Always check mobile discounts” in the command field, press Queue, review the draft, select Strategy and click Remember. You can also write directly in the memory panel. Search for “discounts”. Edit the file in Obsidian and check the result after three seconds.
+5. To correct or remove knowledge, edit or delete its Markdown file in Obsidian. Deleting a note does not remove backups. The dashboard searches top-level Markdown files in the seven knowledge folders. It does not index nested folders or summarize conversations automatically. Search is literal. Skills are instructions for humans, never executable code.
+
+## Share one vault
+
+Use a dedicated vault. Sync only EDITH Brain with one service and keep local copies available. If you move the vault, set EDITH_VAULT to the full local vault path on each device before launching, or use a folder named EDITH Brain next to each copy of edith.py. Confirm the displayed path. Never use a public repo for syncing. Back up separately. On a new device wait for downloads before launching. Test both directions with a disposable note. No sync service is configured by this package.
+
+Each request and each decision has a separate filename. Editing a request invalidates its decision. Conflicting decisions show a warning after sync. Keep conflicted records for review and queue a fresh task. Do not rely on synced files for locking, real-time approvals or proof of identity. Anyone who can write to the folder can edit these records. All actions are practice only. No worker runs, even during 18:00–22:00 WITA. A future live version should designate Windows as the only executor and require local verification before writes.
+
+## Privacy and compatibility
+
+Use test data. Vault contents are plaintext. Keep credentials, guest records and private financial data out. Voice input may use a browser transcription provider. No paid model calls. The previous 0.1 browser and SQLite data are untouched and not imported.
+
+Optional Telegram sandbox: configure EDITH_OWNER_ID with your numeric private user ID and EDITH_BOT_TOKEN as a local environment secret on only one device. Run edith.py from that environment. Never put tokens in the vault. Send text or /pending. Use /approve ID.VERSION or /reject ID.VERSION with the full reference shown. Telegram commands require the polling computer to be online and messages are handled by Telegram.
+
+Run `python3 test_brain.py` to test using disposable vaults.
+
+## Terminal installation and updates
+
+Install Git and Python 3.11+ first. For a private repository, sign in to GitHub with an account that has access. On a new computer, open Terminal or PowerShell in your preferred parent directory and run once:
+
+```sh
+git clone https://github.com/akanaradigitalsolutions-cmd/EDITH.git
+cd EDITH
+git config pull.ff only
+```
+
+Skip cloning if you already have a Git checkout. Run the following from inside the EDITH directory after stopping the server with Ctrl+C:
+
+```sh
+git pull --ff-only
+```
+
+After a successful update, start the app with `python3 edith.py` on macOS or `py -3 edith.py` on Windows. If Git refuses to update, run `git status` and inspect changes before proceeding. Keep your own edits and avoid forcing a reset.
+
+Git updates the application only. EDITH Brain and local settings are ignored. A new checkout creates a blank vault on first launch unless EDITH_VAULT points to your existing local copy. Back up the vault separately.

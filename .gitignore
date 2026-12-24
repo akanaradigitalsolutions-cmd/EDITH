@@ -1,0 +1,5 @@
+EDITH Brain/
+__pycache__/
+*.sqlite*
+.env*
+.DS_Store

@@ -1,18 +1,24 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>EDITH • Command deck</title>
+<title>EDITH 0.3 • Command deck</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#050c15;color:#ebf6ff;font:15px system-ui,sans-serif;--a:#70f5f4;--b:#91a9bd;--l:#203648;background-image:radial-gradient(ellipse at 32% 34%,#09314580,transparent 53%)}main{max-width:1440px;margin:auto;padding:0 5vw 30px}header,footer,.row,form{display:flex;align-items:center;gap:14px}header{height:88px;border-bottom:1px solid var(--l)}b{letter-spacing:6px;font-size:22px}small,button,select,.label{font:12px ui-monospace,Consolas,monospace;color:var(--b);letter-spacing:1px}header small{margin-left:auto}time{font:18px monospace;color:var(--a)}.tag{border:1px solid #826535;color:#ffcb7a;background:#291f14;padding:6px 10px;border-radius:5px;font:11px monospace;letter-spacing:1px}section{display:grid;grid-template-columns:1.65fr 1fr;gap:4vw;margin:32px 0}article{text-align:center;min-width:0}figure{margin:0;position:relative;background:linear-gradient(#427d9710 1px,transparent 1px),linear-gradient(90deg,#427d9710 1px,transparent 1px);background-size:32px 32px}canvas{width:min(100%,45vh,480px);display:block;margin:auto}h1{font-weight:400;font-size:clamp(24px,3vw,38px);margin:0 0 16px;letter-spacing:-1px}h2{font-size:22px;font-weight:500;margin:0 auto 0 0}form,aside{border-radius:14px;background:#091622e6;border:1px solid var(--l);padding:22px}form{border-color:#367081;padding:9px;gap:6px}form:focus-within{border-color:var(--a)}button,select{background:#102637;border:1px solid #244355;cursor:pointer;padding:10px 12px;border-radius:7px;color:#d3e6f4;letter-spacing:0}button:hover{border-color:var(--a);color:white}button.primary{background:var(--a);color:#04202a;font-weight:bold}input{flex:1;min-width:0;background:transparent;color:white;border:0;outline:0;font:16px system-ui}#mic{color:var(--a);display:flex;padding:8px}#msg{min-height:22px;font-size:13px;color:#a5becd;margin:10px 0}.examples{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}.examples button{background:transparent}aside{min-width:0;align-self:start}.label{color:var(--a)}#queue{max-height:48vh;overflow:auto;margin:14px 0}.item{border-top:1px solid var(--l);padding:17px 0;overflow-wrap:anywhere}.item p{line-height:1.5;margin:9px 0 14px;white-space:pre-wrap}.item button{margin-right:8px}.empty{padding:45px 5px;text-align:center;color:var(--b);font-size:14px}summary{cursor:pointer;color:var(--b);padding:13px 0}details{border-top:1px solid var(--l)}footer{border-top:1px solid var(--l);padding:19px 0;flex-wrap:wrap}footer small:last-child{margin-left:auto}#status{color:var(--a)}.row{flex-wrap:wrap}#number{font:18px monospace;color:var(--a)}#tg{color:var(--b);line-height:1.6;font-size:14px}
 @media(max-width:840px){section{grid-template-columns:1fr}canvas{width:min(70vw,280px)}header{height:68px;gap:8px}header small{display:none}time{margin-left:auto;font-size:14px}b{font-size:17px}footer small:last-child{margin:0}aside{padding:15px}form{padding:6px}}
 #brain{margin-bottom:20px;border-color:#465183}#brain input,#brain textarea{border:1px solid #334659;padding:12px;border-radius:8px;width:100%;background:#050e1c;color:white;font:15px system-ui}#brain textarea{resize:vertical;margin-top:14px}#results{max-height:280px;overflow:auto;margin-top:14px}#location{overflow-wrap:anywhere;color:var(--b);font-size:13px}#results p{white-space:pre-wrap}#brain h2{color:#bfbaff}#feedback{font-size:14px;color:var(--a)}
+#transfer{border:0;margin:8px 0 14px}#transfer summary{color:var(--a)}#actions{display:flex;gap:6px;flex-wrap:wrap}#transfer p,#transfer pre{font:13px/1.55 system-ui;overflow-wrap:anywhere;white-space:pre-wrap;color:#b7cada}#transfer pre{max-height:160px;overflow:auto}#location{margin:6px 0}#health{font-size:13px;color:var(--a);margin:12px 0 4px}button:disabled{opacity:.6}
 </style>
-<main><header><svg width="36" height="40" viewBox="0 0 40 40" fill="none" stroke="#70f5f4" stroke-width="3"><path d="M19 2 36 12V28L19 38 3 28V12Z M28 13H13V27H28M13 20H24"/></svg><b>EDITH</b><span class="tag">SANDBOX</span><small id="status"></small><time></time></header>
+<main><header><svg width="36" height="40" viewBox="0 0 40 40" fill="none" stroke="#70f5f4" stroke-width="3"><path d="M19 2 36 12V28L19 38 3 28V12Z M28 13H13V27H28M13 20H24"/></svg><b>EDITH</b><span class="tag">0.3 · SANDBOX</span><small id="status"></small><time></time></header>
 <section><article><figure><canvas width="850" height="850" aria-hidden="true"></canvas></figure>
 <h1 id="headline">What’s the assignment?</h1>
 <form><button type="button" id="mic" aria-label="Dictate command" title="Dictate command"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10a7 7 0 0014 0M12 17v5M8 22h8"/></svg></button><input maxlength="500" autocomplete="off" placeholder="Task or Remember: …" aria-label="Command" required><select aria-label="Voice language"><option value="en-US">EN</option><option value="id-ID">ID</option></select><button class="primary">Queue ↑</button></form>
-<div id="msg" role="status">Review your words before queuing. Windows dictation also works with Win + H.</div>
+<div id="msg" role="status">Review your words before queuing. Use system dictation if the mic is unavailable.</div>
 <div class="examples"><button>Hotel photos</button><button>OTA promotion</button><button>Ad copy</button></div></article>
 <div><aside id="brain"><div class="row"><h2>◇ EDITH Brain</h2><span id="count" class="label"></span></div>
-<p id="location">Launch EDITH through the Mac or Windows starter to open your vault.</p>
+<p id="health" role="status">Connecting to vault…</p>
+<details id="transfer"><summary>Vault location &amp; transfer</summary><p id="location">Launch EDITH through the Mac or Windows starter to open your vault.</p>
+<div id="actions"><button id="finder" hidden>Show in Finder</button><button id="export">Export ZIP</button><button id="selectZip">Preview ZIP</button></div>
+<input type="file" hidden id="zip" accept=".zip">
+<p>Local Markdown only · no cloud connection. Includes tasks and decisions. Keep the ZIP private. Only preview trusted EDITH exports.</p>
+<pre id="report" role="status"></pre><button id="applyZip" class="primary" hidden>Import missing files</button></details>
 <input id="search" aria-label="Search memory" placeholder="Search your vault…">
 <div id="results"></div>
 <textarea id="note" aria-label="New memory" rows="2" maxlength="4000" placeholder="Remember a strategy, skill or business rule…"></textarea>
@@ -23,7 +29,40 @@
 <p style="color:#ffcb7a;font-size:13px;line-height:1.6">Approvals are practice only. No hotel, ad account or desktop actions will run.</p></aside></div></section>
 <footer><small>SHIFT &nbsp; 18:00 – 22:00 WITA</small><small id="storage"></small><small>EDITH &nbsp; / &nbsp; 01</small></footer></main>
 <script>
-const $=s=>document.querySelector(s), msg=s=>$('#msg').textContent=s, field=$('form input'),server=location.protocol==='http:'&&location.hostname==='127.0.0.1'&&location.hash.length>20;
+const $=s=>document.querySelector(s), msg=s=>$('#msg').textContent=s, field=$('form input');
+const incoming=location.hash.slice(1);
+if(incoming){sessionStorage.setItem('session',incoming);history.replaceState(null,'',location.pathname)}
+const token=sessionStorage.getItem('session'),server=location.protocol==='http:'&&location.hostname==='127.0.0.1'&&token;
+async function vaultRequest(path,body){
+ const r=await fetch('/'+path,{method:'POST',headers:{Authorization:'Bearer '+token},body});
+ if(!r.ok)throw Error();return r
+}
+let selected;
+async function transfer(action){
+ const output=$('#report'),apply=$('#applyZip');
+ const buttons=document.querySelectorAll('#transfer button');
+ buttons.forEach(b=>b.disabled=true);apply.hidden=true;
+ try{
+ if(action==='export'){
+ const data=await (await vaultRequest('snapshot')).blob(),link=document.createElement('a');
+ link.href=URL.createObjectURL(data);link.download='EDITH-Brain-'+new Date().toISOString().replace(/[:.]/g,'-')+'.zip';link.click();
+ setTimeout(()=>URL.revokeObjectURL(link.href),30000);output.textContent='Download requested. Keep your notes private.';
+ }else if(action==='finder'){await vaultRequest('finder');output.textContent='Vault opened in Finder.'}
+ else{
+ const report=await (await vaultRequest(action,selected)).json();
+ output.textContent=[action==='preview'?report.new.length+' missing':report.imported+' imported',report.identical+' unchanged',report.conflicts.length+' conflicts skipped',...report.conflicts.map(x=>'Conflict · '+x),...report.new.map(x=>'+ '+x)].join('\n');
+ apply.hidden=action!=='preview'||!report.new.length;
+ if(action==='import')sync();
+ }
+ }catch{output.textContent='Could not complete transfer. Check the vault and use an EDITH ZIP under 16 MiB. Preview again to check any changes.'}
+ finally{buttons.forEach(b=>b.disabled=false)}
+}
+$('#finder').onclick=()=>transfer('finder');
+$('#export').onclick=()=>transfer('export');
+$('#selectZip').onclick=()=>{$('#zip').value='';$('#zip').click()};
+$('#zip').onchange=async()=>{const f=$('#zip').files[0];if(!f)return;selected=new Blob([await f.arrayBuffer()]);transfer('preview')};
+$('#applyZip').onclick=()=>{if(confirm('Add missing Markdown files from this trusted snapshot, including any task records?'))transfer('import')};
+
 let jobs=[],listening=false,prev='',busy=false;
 $('#storage').textContent=server?'OBSIDIAN · MARKDOWN':'SERVER REQUIRED';
 function clock(){let t=new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Makassar',hourCycle:'h23'});$('time').textContent=t+' WITA';$('#status').textContent=t>='18'&&t<'22'?'● IN SHIFT':'○ OUTSIDE SHIFT'}
@@ -62,16 +101,18 @@ async function sync(action='list',id='',text='',version=''){
  if(busy){if(action!=='list')msg('Refreshing. Please try again.');return}
  busy=true;
  try{
- const res=await fetch('/jobs',{method:'POST',headers:{Authorization:'Bearer '+location.hash.slice(1),'Content-Type':'application/json'},body:JSON.stringify({action,id,text,version})});
+ const res=await fetch('/jobs',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({action,id,text,version})});
  if(!res.ok)throw Error();
  const data=await res.json();jobs=data.jobs;$('#telegram').textContent='Telegram · '+data.telegram;
- $('#location').textContent=data.vault;
+ $('#location').textContent=data.vault;$('#finder').hidden=!data.mac;
+ const conflicts=jobs.filter(j=>j.state.startsWith('Conflict')).length;
+ $('#health').textContent='● Local vault · '+(data.obsidian?'Obsidian settings found':'Markdown ready')+' · '+(conflicts?conflicts+' conflicts':'Checked '+new Date().toLocaleTimeString());
  if(lastNotes!==JSON.stringify(data.notes)){memories=data.notes;lastNotes=JSON.stringify(memories);showNotes()}
  render();
  if(action==='remember'){$('#note').value='';$('#search').value='';showNotes();$('#feedback').textContent='Saved to '+id+' in Obsidian.'}
  else if(action==='add'){field.value='';msg('Queued for review.')}
  else if(action!=='list')msg('Decision saved in sandbox. No external action taken.')
- }catch{msg('Update failed. Check the running server and review the latest task.');$('#feedback').textContent='Vault update failed. Check the server.'}
+ }catch{$('#health').textContent='Check failed · refresh pending';msg('Update failed. Check the running server and review the latest task.');$('#feedback').textContent='Vault update failed. Check the server.'}
  finally{busy=false}
 }
 $('#save').onclick=()=>{let t=$('#note').value.trim();if(t)sync('remember',$('#group').value,t);else $('#feedback').textContent='Write a note first.'};
@@ -80,7 +121,7 @@ $('form').onsubmit=e=>{e.preventDefault();if(listening)return;let t=field.value.
 const memory=t.match(/^(?:remember|ingat)(?: this)?[ :，,]+(.+)$/i);
 if(memory){if($('#note').value.trim())return msg('Save your existing memory draft first.');$('#note').value=memory[1];field.value='';$('#note').focus();msg('Choose a folder and click Remember to save.');return}
 sync('add','',t)};
-$('#mic').onclick=()=>{let R=window.SpeechRecognition||window.webkitSpeechRecognition;field.focus();if(!R)return msg('Use Win + H on Windows or your system dictation shortcut.');if(listening)return;
+$('#mic').onclick=()=>{let R=window.SpeechRecognition||window.webkitSpeechRecognition;field.focus();if(!R)return msg('Use your system dictation shortcut.');if(listening)return;
 if(!confirm('Your browser may send speech to its recognition service. Continue with a test command?'))return;
-let r=new R();r.lang=$('select').value;r.onstart=()=>{listening=true;$('#headline').textContent='Listening…';msg('Say one command.')};r.onresult=e=>{field.value=e.results[0][0].transcript.slice(0,500);msg('Check the transcript, then press Queue.')};r.onerror=()=>msg('Voice unavailable. Use Win + H or type your command.');r.onend=()=>{listening=false;$('#headline').textContent='What’s the assignment?'};r.start()};
+let r=new R();r.lang=$('select').value;r.onstart=()=>{listening=true;$('#headline').textContent='Listening…';msg('Say one command.')};r.onresult=e=>{field.value=e.results[0][0].transcript.slice(0,500);msg('Check the transcript, then press Queue.')};r.onerror=()=>msg('Voice unavailable. Use system dictation or type your command.');r.onend=()=>{listening=false;$('#headline').textContent='What’s the assignment?'};r.start()};
 </script></html>

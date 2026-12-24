@@ -1,4 +1,4 @@
-# EDITH 0.2 • Obsidian edition
+# EDITH 0.3 • Obsidian edition
 
 The dashboard runs locally. The EDITH Brain folder is the only persistent application store. Knowledge, task requests, decision records and the optional Telegram cursor are ordinary Markdown. No database, model, hosted service or Obsidian plugin is required. Obsidian can remain closed.
 
@@ -9,6 +9,16 @@ The dashboard runs locally. The EDITH Brain folder is the only persistent applic
 3. In Obsidian choose Open folder as vault and select EDITH Brain. On a fresh source checkout, start EDITH first to create an empty vault. The ZIP includes example notes.
 4. Type “Remember: Always check mobile discounts” in the command field, press Queue, review the draft, select Strategy and click Remember. You can also write directly in the memory panel. Search for “discounts”. Edit the file in Obsidian and check the result after three seconds.
 5. To correct or remove knowledge, edit or delete its Markdown file in Obsidian. Deleting a note does not remove backups. The dashboard searches top-level Markdown files in the seven knowledge folders. It does not index nested folders or summarize conversations automatically. Search is literal. Skills are instructions for humans, never executable code.
+
+## Mac vault check and manual transfers
+
+In the Brain panel, expand **Vault location & transfer** and click **Show in Finder**. Use that folder in Obsidian. The timestamp reports the last successful local read. Finding Obsidian settings does not verify remote synchronization.
+
+To test both directions, save a note in Memory, edit the same file in Obsidian, then search for the changed words in EDITH. Allow three seconds for refresh. The dashboard removes the session key from its address bar on load. Restart the server to invalidate the previous key. Reopening a copied URL in another tab does not authenticate it.
+
+**Export ZIP** downloads Home.md and top-level Markdown in the seven knowledge folders, Tasks and Decisions. This is a private plaintext snapshot. It excludes hidden files, subfolders, attachments, plugins, Obsidian settings and the Telegram cursor. Use a separate backup for the full vault.
+
+**Preview ZIP** compares a trusted EDITH export with this local vault. Import adds missing files only. Changed files stay untouched. A renamed or deleted file can return as a missing file. Review the list carefully. Do not edit the vault during transfer. If interrupted, preview again. Limits are 3,000 files and 16 MiB compressed and uncompressed. File transfer is manual. No cloud service is connected.
 
 ## Share one vault
 

@@ -1,4 +1,5 @@
 """EDITH practice queue. No task execution."""
+import transfer, sys, subprocess, zipfile, zlib
 import os, pathlib, json, secrets, threading, time, urllib.request, webbrowser
 from datetime import datetime, timezone, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -69,14 +70,23 @@ class Handler(BaseHTTPRequestHandler):
         if self.path!='/' or self.headers.get('Host')!=host: return self.send_error(404)
         self.send((ROOT/'EDITH.html').read_bytes(),'text/html; charset=utf-8')
     def do_POST(self):
-        if self.path!='/jobs' or self.headers.get('Host')!=host or self.headers.get('Origin')!='http://'+host or self.headers.get('Authorization')!='Bearer '+KEY: return self.send_error(403)
+        if self.path not in ('/jobs','/snapshot','/preview','/import','/finder') or self.headers.get('Host')!=host or self.headers.get('Origin')!='http://'+host or self.headers.get('Authorization')!='Bearer '+KEY: return self.send_error(403)
         try:
             size=int(self.headers.get('Content-Length','0'))
+            if self.path=='/snapshot':
+                return self.send(transfer.snapshot(),'application/zip')
+            if self.path=='/finder' and sys.platform=='darwin':
+                subprocess.run(['/usr/bin/open',str(VAULT)],check=True)
+                return self.send(b'{}','application/json')
+            if self.path in ('/preview','/import'):
+                if not 0<size<=transfer.LIMIT: raise ValueError()
+                report=transfer.inspect_zip(self.rfile.read(size),self.path=='/import')
+                return self.send(json.dumps(report).encode(),'application/json')
             if not 0<size<=24000: raise ValueError()
             body=json.loads(self.rfile.read(size))
             jobs=queue(body['action'],body['id'],body['text'],version=body.get('version',''))
-        except (KeyError,ValueError,TypeError,OSError): return self.send_error(400)
-        self.send(json.dumps(dict(jobs=jobs,telegram=status,notes=notes(),vault=str(VAULT))).encode(),'application/json')
+        except (KeyError,ValueError,TypeError,OSError,subprocess.CalledProcessError,zipfile.BadZipFile,zlib.error,EOFError): return self.send_error(400)
+        self.send(json.dumps(dict(jobs=jobs,telegram=status,notes=notes(),vault=str(VAULT),mac=sys.platform=='darwin',obsidian=(VAULT/'.obsidian').is_dir())).encode(),'application/json')
 
 if __name__=='__main__':
     init()
@@ -86,7 +96,7 @@ if __name__=='__main__':
             status='Connecting'
             threading.Thread(target=poll,daemon=True).start()
         url='http://'+host+'/#'+KEY
-        print('EDITH practice dashboard. Keep this private. Ctrl+C to stop.',url,flush=True)
-        webbrowser.open(url)
+        print('EDITH 0.3 • Dashboard opening. Press Ctrl+C to stop.',flush=True)
+        if not webbrowser.open(url): print('Private dashboard URL:',url)
         try: server.serve_forever()
         except KeyboardInterrupt: pass

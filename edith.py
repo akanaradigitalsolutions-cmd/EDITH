@@ -69,21 +69,21 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
     def do_GET(self):
-        if self.path=='/voice-ui.js' and self.headers.get('Host')==host:
-            return self.send((ROOT/'voice-ui.js').read_bytes(),'text/javascript; charset=utf-8')
+        if self.path in ('/voice-ui.js','/wake-meter.js','/wake.js') and self.headers.get('Host')==host:
+            return self.send((ROOT/self.path[1:]).read_bytes(),'text/javascript; charset=utf-8')
         if self.path!='/' or self.headers.get('Host')!=host: return self.send_error(404)
         self.send((ROOT/'EDITH.html').read_bytes(),'text/html; charset=utf-8')
     def do_POST(self):
-        if self.path not in ('/speech','/listen-en-US','/listen-id-ID','/lm','/jobs','/snapshot','/preview','/import','/finder') or self.headers.get('Host')!=host or self.headers.get('Origin')!='http://'+host or self.headers.get('Authorization')!='Bearer '+KEY: return self.send_error(403)
+        if self.path not in ('/wake-en-US','/wake-id-ID','/speech','/listen-en-US','/listen-id-ID','/lm','/jobs','/snapshot','/preview','/import','/finder') or self.headers.get('Host')!=host or self.headers.get('Origin')!='http://'+host or self.headers.get('Authorization')!='Bearer '+KEY: return self.send_error(403)
         try:
             size=int(self.headers.get('Content-Length','0'))
-            if self.path.startswith('/listen-'):
+            if self.path.startswith(('/listen-','/wake-')):
                 if not 0<size<=4_000_000: raise ValueError()
                 try:
-                    text=voice.transcribe(self.rfile.read(size),self.path[8:])
+                    text=voice.transcribe(self.rfile.read(size),self.path[-5:])
                 except Exception:
                     return self.send_error(422)
-                return self.send(json.dumps(dict(text=text)).encode(),'application/json')
+                return self.send(json.dumps(voice.wake_result(text) if self.path.startswith('/wake-') else dict(text=text)).encode(),'application/json')
             if self.path=='/snapshot':
                 return self.send(transfer.snapshot(),'application/zip')
             if self.path=='/finder' and sys.platform=='darwin':
@@ -120,7 +120,7 @@ if __name__=='__main__':
             status='Connecting'
             threading.Thread(target=poll,daemon=True).start()
         url='http://'+host+'/#'+KEY
-        print('EDITH 0.5 • Dashboard opening. Press Ctrl+C to stop.',flush=True)
+        print('EDITH 0.5.1 • Dashboard opening. Press Ctrl+C to stop.',flush=True)
         if not webbrowser.open(url): print('Private dashboard URL:',url)
         try: server.serve_forever()
         except KeyboardInterrupt: pass

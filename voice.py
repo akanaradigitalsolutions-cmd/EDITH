@@ -45,3 +45,11 @@ def speak(text, lang):
                         "--file-format=WAVE","--data-format=LEI16@22050"],
                        input=clean(text).encode(),check=True,timeout=30,stderr=subprocess.DEVNULL)
         return path.read_bytes()
+
+
+def wake_result(text):
+    # Only accept a direct address at the start of the utterance.
+    match = re.match(r"^\s*(?:hey|hei)[,\s!]+edith\b[\s,.!?:;–—-]*", text, re.I)
+    if not match:
+        return {"heard": False}
+    return {"heard": True, "question": text[match.end():].strip()}

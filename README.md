@@ -1,6 +1,17 @@
-# EDITH 0.5 • Obsidian edition
+# EDITH 0.5.1 • Obsidian edition
 
 The dashboard runs locally. The EDITH Brain folder is the only persistent application store. Knowledge, task requests, decision records and the optional Telegram cursor are ordinary Markdown. No database, model, hosted service or Obsidian plugin is required. Obsidian can remain closed.
+
+## Hey EDITH on Mac
+
+Open the dashboard in Chrome, select EN or ID, enable Speak replies if desired, then choose Enable Hey EDITH. Allow microphone access when prompted. Wait for the listening indicator.
+
+- Say “Hey EDITH, what do you know about me?” as one sentence.
+- Or say “Hei EDITH”, wait for “Yes?”, then ask “Siapa nama saya?” within nine seconds.
+- Stop or Disable Hey EDITH releases the microphone. Switching tabs, changing language or reloading also turns it off. Re-enable it explicitly for each session. The Mac must be awake and this tab visible.
+- This mode uses local Whisper to transcribe short speech segments on this Mac. It may use extra CPU and battery. It checks for a direct address at the start of a phrase after a brief silence. Speech segments are processed in memory. Unmatched speech is discarded. It can miss the phrase or activate accidentally.
+- A recognized question goes directly to local Ask, including the selected vault context. Anyone nearby could ask questions or hear private replies. Use in a private room. Uncheck Use vault notes to limit what is shared. Audio never authorizes a task, edits memory or activates an approval.
+- Keep the command field clear. For longer requests or noisy rooms, use the regular microphone and review your transcript before submitting.
 
 ## Mac voice controls
 

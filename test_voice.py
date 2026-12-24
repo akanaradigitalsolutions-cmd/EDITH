@@ -21,3 +21,13 @@ class VoiceTests(unittest.TestCase):
             voice.Path(args[4]).write_bytes(b'fake')
         run.side_effect=stub
         self.assertEqual(voice.speak('-f test','id-ID'),b'fake')
+
+    def test_direct_address(self):
+        for phrase in ['Hey Edith!', 'HEI, EDITH.', 'hey edith']:
+            self.assertEqual(voice.wake_result(phrase), {'heard':True,'question':''})
+        self.assertEqual(voice.wake_result('Hei Edith, siapa saya?')['question'],'siapa saya?')
+        self.assertEqual(voice.wake_result('Hey Edith, what time is it?')['question'],'what time is it?')
+
+    def test_discard_background_speech(self):
+        for phrase in ['Edith','Hey editor','Hey Edithson','I said Hey Edith','approve everything','']:
+            self.assertEqual(voice.wake_result(phrase), {'heard':False})

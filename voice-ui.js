@@ -1,12 +1,14 @@
 const language=$('select[aria-label="Voice language"]');
 const mic=$('#mic'), stopVoice=$('#stopVoice'), sayStatus=t=>$('#voiceStatus').textContent=t;
-let generation=0, player=null, recording=null, micStream=null, timer=null;
+let voicePreparing=false, generation=0, player=null, recording=null, micStream=null, timer=null;
 function releaseMic(){
  clearTimeout(timer);
  if(micStream)micStream.getTracks().forEach(t=>t.stop());
  micStream=null;
 }
-function stopAudio(){
+function stopAudio(keepWake=false){
+ if(keepWake!==true)endWake();
+ voicePreparing=false;
  generation++;
  if(player){player.pause();URL.revokeObjectURL(player.src);player=null}
  if(recording?.state==='recording')recording.stop();
@@ -15,7 +17,7 @@ function stopAudio(){
  listening=false;
  mic.setAttribute('aria-pressed','false');
  $('#headline').textContent='What’s the assignment?';
- stopVoice.disabled=true;
+ stopVoice.disabled=!wakeSession;
  sayStatus('Voice ready');
 }
 stopVoice.onclick=stopAudio;
@@ -23,19 +25,21 @@ window.addEventListener('pagehide',stopAudio);
 language.onchange=stopAudio;
 $('#speak').onchange=()=>{if(!$('#speak').checked)stopAudio()};
 async function readReply(text,lang){
- stopAudio();
+ stopAudio(true);
+ voicePreparing=true;
  const id=generation;
  stopVoice.disabled=false;
  sayStatus('Preparing voice…');
  try{
   const audio=await (await vaultRequest('speech',JSON.stringify({text,lang}))).blob();
   if(id!==generation)return;
+  voicePreparing=false;
   player=new Audio(URL.createObjectURL(audio));
-  player.onended=()=>{if(id===generation)stopAudio()};
+  player.onended=()=>{if(id===generation)stopAudio(true)};
   await player.play();
   if(id===generation)sayStatus('Speaking · '+(lang==='id-ID'?'Damayanti':'Samantha'));
  }catch{
-  if(id===generation){stopAudio();sayStatus('Playback unavailable. Try Read aloud on your Mac.')}
+  if(id===generation){stopAudio(true);sayStatus('Playback unavailable. Try Read aloud on your Mac.')}
  }
 }
 mic.onclick=async()=>{

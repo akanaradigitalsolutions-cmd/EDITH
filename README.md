@@ -1,6 +1,15 @@
-# EDITH 0.3 • Obsidian edition
+# EDITH 0.4 • Obsidian edition
 
 The dashboard runs locally. The EDITH Brain folder is the only persistent application store. Knowledge, task requests, decision records and the optional Telegram cursor are ordinary Markdown. No database, model, hosted service or Obsidian plugin is required. Obsidian can remain closed.
+
+## Ask EDITH with LM Studio on Mac
+
+Load a local chat model in LM Studio. A starting option is Qwen3.5 4B MLX 4-bit with 4096 context. Start LM Studio’s local server on 127.0.0.1 port 1234. Leave network sharing off. If you require an API token, set EDITH_LM_TOKEN in your shell before starting EDITH. Keep it out of the vault and Git.
+
+1. Start EDITH and check the LM Studio panel. Click Reconnect after starting or changing your model.
+2. Select the model, click What do you know about me? and press Ask. Enter also asks by default. Queue is for practice tasks. Remember still prepares a draft.
+3. Use vault notes searches the seven note groups except Conversations by keyword and favors Memory for personal questions. It sends at most three 750-character excerpts and the last two chat turns to the local server. Check Notes supplied for the actual sources. Answers may be inaccurate.
+4. Click Draft note to copy a response into the note editor. Review it and click Remember only if you want to keep it. Clear chat or reload to discard the dashboard transcript. Changing the vault toggle also clears it. LM Studio may have its own logs. No paid fallback, external account actions, automatic memory writes or task execution. Browser voice recognition is separate and may be online.
 
 ## Run
 

@@ -1,4 +1,5 @@
 """EDITH practice queue. No task execution."""
+import local_ai
 import transfer, sys, subprocess, zipfile, zlib
 import os, pathlib, json, secrets, threading, time, urllib.request, webbrowser
 from datetime import datetime, timezone, timedelta
@@ -70,7 +71,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.path!='/' or self.headers.get('Host')!=host: return self.send_error(404)
         self.send((ROOT/'EDITH.html').read_bytes(),'text/html; charset=utf-8')
     def do_POST(self):
-        if self.path not in ('/jobs','/snapshot','/preview','/import','/finder') or self.headers.get('Host')!=host or self.headers.get('Origin')!='http://'+host or self.headers.get('Authorization')!='Bearer '+KEY: return self.send_error(403)
+        if self.path not in ('/lm','/jobs','/snapshot','/preview','/import','/finder') or self.headers.get('Host')!=host or self.headers.get('Origin')!='http://'+host or self.headers.get('Authorization')!='Bearer '+KEY: return self.send_error(403)
         try:
             size=int(self.headers.get('Content-Length','0'))
             if self.path=='/snapshot':
@@ -84,6 +85,14 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(json.dumps(report).encode(),'application/json')
             if not 0<size<=24000: raise ValueError()
             body=json.loads(self.rfile.read(size))
+            if self.path=='/lm':
+                try:
+                    result = dict(models=local_ai.models()) if body['action']=='models' else local_ai.ask(body)
+                except ValueError as exc:
+                    result = dict(error=str(exc))
+                except (KeyError, TypeError, AttributeError, IndexError):
+                    result = dict(error='Unexpected local model response.')
+                return self.send(json.dumps(result).encode(),'application/json')
             jobs=queue(body['action'],body['id'],body['text'],version=body.get('version',''))
         except (KeyError,ValueError,TypeError,OSError,subprocess.CalledProcessError,zipfile.BadZipFile,zlib.error,EOFError): return self.send_error(400)
         self.send(json.dumps(dict(jobs=jobs,telegram=status,notes=notes(),vault=str(VAULT),mac=sys.platform=='darwin',obsidian=(VAULT/'.obsidian').is_dir())).encode(),'application/json')
@@ -96,7 +105,7 @@ if __name__=='__main__':
             status='Connecting'
             threading.Thread(target=poll,daemon=True).start()
         url='http://'+host+'/#'+KEY
-        print('EDITH 0.3 • Dashboard opening. Press Ctrl+C to stop.',flush=True)
+        print('EDITH 0.4 • Dashboard opening. Press Ctrl+C to stop.',flush=True)
         if not webbrowser.open(url): print('Private dashboard URL:',url)
         try: server.serve_forever()
         except KeyboardInterrupt: pass

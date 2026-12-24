@@ -1,16 +1,18 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>EDITH 0.4 • Command deck</title>
+<title>EDITH 0.5 • Command deck</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#050c15;color:#ebf6ff;font:15px system-ui,sans-serif;--a:#70f5f4;--b:#91a9bd;--l:#203648;background-image:radial-gradient(ellipse at 32% 34%,#09314580,transparent 53%)}main{max-width:1440px;margin:auto;padding:0 5vw 30px}header,footer,.row,form{display:flex;align-items:center;gap:14px}header{height:88px;border-bottom:1px solid var(--l)}b{letter-spacing:6px;font-size:22px}small,button,select,.label{font:12px ui-monospace,Consolas,monospace;color:var(--b);letter-spacing:1px}header small{margin-left:auto}time{font:18px monospace;color:var(--a)}.tag{border:1px solid #826535;color:#ffcb7a;background:#291f14;padding:6px 10px;border-radius:5px;font:11px monospace;letter-spacing:1px}section{display:grid;grid-template-columns:1.65fr 1fr;gap:4vw;margin:32px 0}article{text-align:center;min-width:0}figure{margin:0;position:relative;background:linear-gradient(#427d9710 1px,transparent 1px),linear-gradient(90deg,#427d9710 1px,transparent 1px);background-size:32px 32px}canvas{width:min(100%,45vh,480px);display:block;margin:auto}h1{font-weight:400;font-size:clamp(24px,3vw,38px);margin:0 0 16px;letter-spacing:-1px}h2{font-size:22px;font-weight:500;margin:0 auto 0 0}form,aside{border-radius:14px;background:#091622e6;border:1px solid var(--l);padding:22px}form{border-color:#367081;padding:9px;gap:6px}form:focus-within{border-color:var(--a)}button,select{background:#102637;border:1px solid #244355;cursor:pointer;padding:10px 12px;border-radius:7px;color:#d3e6f4;letter-spacing:0}button:hover{border-color:var(--a);color:white}button.primary{background:var(--a);color:#04202a;font-weight:bold}input{flex:1;min-width:0;background:transparent;color:white;border:0;outline:0;font:16px system-ui}#mic{color:var(--a);display:flex;padding:8px}#msg{min-height:22px;font-size:13px;color:#a5becd;margin:10px 0}.examples{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}.examples button{background:transparent}aside{min-width:0;align-self:start}.label{color:var(--a)}#queue{max-height:48vh;overflow:auto;margin:14px 0}.item{border-top:1px solid var(--l);padding:17px 0;overflow-wrap:anywhere}.item p{line-height:1.5;margin:9px 0 14px;white-space:pre-wrap}.item button{margin-right:8px}.empty{padding:45px 5px;text-align:center;color:var(--b);font-size:14px}summary{cursor:pointer;color:var(--b);padding:13px 0}details{border-top:1px solid var(--l)}footer{border-top:1px solid var(--l);padding:19px 0;flex-wrap:wrap}footer small:last-child{margin-left:auto}#status{color:var(--a)}.row{flex-wrap:wrap}#number{font:18px monospace;color:var(--a)}#tg{color:var(--b);line-height:1.6;font-size:14px}
 @media(max-width:840px){section{grid-template-columns:1fr}canvas{width:min(70vw,280px)}header{height:68px;gap:8px}header small{display:none}time{margin-left:auto;font-size:14px}b{font-size:17px}footer small:last-child{margin:0}aside{padding:15px}form{padding:6px}}
 #brain{margin-bottom:20px;border-color:#465183}#brain input,#brain textarea{border:1px solid #334659;padding:12px;border-radius:8px;width:100%;background:#050e1c;color:white;font:15px system-ui}#brain textarea{resize:vertical;margin-top:14px}#results{max-height:280px;overflow:auto;margin-top:14px}#location{overflow-wrap:anywhere;color:var(--b);font-size:13px}#results p{white-space:pre-wrap}#brain h2{color:#bfbaff}#feedback{font-size:14px;color:var(--a)}
 #transfer{border:0;margin:8px 0 14px}#transfer summary{color:var(--a)}#actions{display:flex;gap:6px;flex-wrap:wrap}#transfer p,#transfer pre{font:13px/1.55 system-ui;overflow-wrap:anywhere;white-space:pre-wrap;color:#b7cada}#transfer pre{max-height:160px;overflow:auto}#location{margin:6px 0}#health{font-size:13px;color:var(--a);margin:12px 0 4px}button:disabled{opacity:.6}
 #lm{margin:14px 0;padding:16px;text-align:left;border:1px solid var(--l);border-radius:12px;background:#07131f}#lm select{max-width:100%;flex:1;min-width:95px}#lm label{font-size:13px;color:var(--b)}#lm input{accent-color:var(--a)}#lmState{font:13px/1.5 system-ui;color:var(--a);margin:10px 0}#chat{max-height:320px;overflow:auto;overflow-wrap:anywhere}#chat p{white-space:pre-wrap;line-height:1.5}#ask{color:var(--a)}#chat:empty{display:none}#lm .row{gap:8px}
+#voice{justify-content:center;margin:10px 0;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--b)}#voice input{accent-color:var(--a)}#voiceStatus{color:var(--a)}#mic[aria-pressed=true]{background:#884034;color:white}#voice button{padding:6px 12px}#voice button:disabled{opacity:.45}#chat strong{letter-spacing:normal;font-size:inherit;color:var(--a)}
 </style>
-<main><header><svg width="36" height="40" viewBox="0 0 40 40" fill="none" stroke="#70f5f4" stroke-width="3"><path d="M19 2 36 12V28L19 38 3 28V12Z M28 13H13V27H28M13 20H24"/></svg><b>EDITH</b><span class="tag">0.4 · SANDBOX</span><small id="status"></small><time></time></header>
+<main><header><svg width="36" height="40" viewBox="0 0 40 40" fill="none" stroke="#70f5f4" stroke-width="3"><path d="M19 2 36 12V28L19 38 3 28V12Z M28 13H13V27H28M13 20H24"/></svg><b>EDITH</b><span class="tag">0.5 · SANDBOX</span><small id="status"></small><time></time></header>
 <section><article><figure><canvas width="850" height="850" aria-hidden="true"></canvas></figure>
 <h1 id="headline">What’s the assignment?</h1>
 <form><button type="button" id="mic" aria-label="Dictate command" title="Dictate command"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10a7 7 0 0014 0M12 17v5M8 22h8"/></svg></button><input maxlength="500" autocomplete="off" placeholder="Ask or queue…" aria-label="Command" required><select aria-label="Voice language"><option value="en-US">EN</option><option value="id-ID">ID</option></select><button type="button" id="ask">Ask</button><button class="primary">Queue ↑</button></form>
+<div class="row" id="voice"><label><input type="checkbox" id="speak"> Speak replies</label><span id="voiceStatus" role="status">Local voice · up to 45s</span><button id="stopVoice" disabled>Stop</button></div>
 <div id="msg" role="status">Enter asks LM Studio. Queue saves a practice task.</div>
 <div class="examples"><button>Hotel photos</button><button>OTA promotion</button><button>Ad copy</button></div><div id="lm">
 <div class="row"><span class="label">LM STUDIO</span><select id="model" aria-label="Local model"></select><button id="connect">Reconnect</button></div>
@@ -108,7 +110,7 @@ async function connect(){
 }
 $('#connect').onclick=connect;
 $('#recall').onclick=()=>{field.value=$('#recall').textContent;field.focus()};
-function clearChat(){chatHistory.length=0;$('#chat').replaceChildren()}
+function clearChat(){stopAudio();chatHistory.length=0;$('#chat').replaceChildren()}
 $('#clearChat').onclick=clearChat;
 $('#useVault').onchange=clearChat;
 $('#model').onchange=clearChat;
@@ -116,7 +118,9 @@ $('#ask').onclick=async()=>{
  const question=field.value.trim(),model=$('#model').value;
  if(!question||listening)return msg('Enter your question or finish dictation first.');
  if(!model){msg('Select a model in the LM Studio panel below.');return connect()}
- const controls=['form .primary','#ask','#clearChat','#model','#useVault','#connect'].map($);
+ stopAudio();
+ const audioId=generation,lang=language.value;
+ const controls=['#mic','form .primary','#ask','#clearChat','#model','#useVault','#connect'].map($);
  controls.forEach(c=>c.disabled=true);
  lmState('Reading locally…');msg('Waiting for LM Studio…');
  try{
@@ -124,7 +128,9 @@ $('#ask').onclick=async()=>{
  chatHistory.push({question,answer:data.answer});
  const entry=document.createElement('div');entry.className='item';
  for(const [tag,value] of [['small','YOU'],['p',question],['small','EDITH'],['p',data.answer],['small',data.sources.length?'Notes supplied · '+data.sources.join(' · '):'No vault excerpts supplied']]){
- const el=document.createElement(tag);el.textContent=value;entry.append(el)}
+ const el=document.createElement(tag);if(tag==='p'&&value===data.answer)formatReply(el,value);else el.textContent=value;entry.append(el)}
+ const read=document.createElement('button');read.textContent='Read aloud';read.onclick=()=>readReply(data.answer,language.value);entry.append(document.createElement('br'),read);
+ if($('#speak').checked&&audioId===generation)readReply(data.answer,lang);
  if((question+'\n\n'+data.answer).length<=4000){
  const draft=document.createElement('button');draft.textContent='Draft note';draft.style.margin='10px';
  draft.onclick=()=>{if($('#note').value.trim())return msg('Save your existing draft first.');
@@ -177,7 +183,4 @@ if(memory){if($('#note').value.trim())return msg('Save your existing memory draf
 if(!e.submitter)return $('#ask').click();
 sync('add','',t)};
 field.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&!/^(remember|ingat)[ :,]/i.test(field.value.trim())){e.preventDefault();$('#ask').click()}});
-$('#mic').onclick=()=>{let R=window.SpeechRecognition||window.webkitSpeechRecognition;field.focus();if(!R)return msg('Use your system dictation shortcut.');if(listening)return;
-if(!confirm('Your browser may send speech to its recognition service. Continue with a test command?'))return;
-let r=new R();r.lang=$('select').value;r.onstart=()=>{listening=true;$('#headline').textContent='Listening…';msg('Say one command.')};r.onresult=e=>{field.value=e.results[0][0].transcript.slice(0,500);msg('Check the transcript, then press Queue.')};r.onerror=()=>msg('Voice unavailable. Use system dictation or type your command.');r.onend=()=>{listening=false;$('#headline').textContent='What’s the assignment?'};r.start()};
-</script></html>
+</script><script src="/voice-ui.js"></script></html>

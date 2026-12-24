@@ -1,6 +1,22 @@
-# EDITH 0.4 • Obsidian edition
+# EDITH 0.5 • Obsidian edition
 
 The dashboard runs locally. The EDITH Brain folder is the only persistent application store. Knowledge, task requests, decision records and the optional Telegram cursor are ordinary Markdown. No database, model, hosted service or Obsidian plugin is required. Obsidian can remain closed.
+
+## Mac voice controls
+
+Choose EN (Samantha) or ID (Damayanti). Click the microphone, grant permission to this local tab, speak, and click the mic again. Recording ends after 45 seconds. Stop cancels. Check the transcript and press Ask. Voice never submits a job by itself. Use Read aloud on one reply or enable Speak replies for this session. Stop interrupts playback. Select your preferred language before asking.
+
+EDITH sends microphone clips to its loopback server. Faster Whisper small runs locally. Clips stay in memory, and the built-in Mac voices use temporary WAV files removed after synthesis. No online transcription fallback. You can still type without microphone permission. A new local port may require fresh microphone permission.
+
+For a fresh Apple Silicon checkout with uv, prepare the optional voice environment once from the project directory. The model preparation step requires a download if uncached.
+
+```sh
+uv venv --python 3.12 .venv-voice
+uv pip install --python .venv-voice/bin/python faster-whisper==1.2.1
+.venv-voice/bin/python -c 'from faster_whisper import WhisperModel; WhisperModel("small", device="cpu", compute_type="int8")'
+```
+
+Launch normally with `python3 edith.py`. On macOS it selects this environment if present. If playback fails, check that Samantha and Damayanti are available in macOS.
 
 ## Ask EDITH with LM Studio on Mac
 
@@ -9,7 +25,7 @@ Load a local chat model in LM Studio. A starting option is Qwen3.5 4B MLX 4-bit 
 1. Start EDITH and check the LM Studio panel. Click Reconnect after starting or changing your model.
 2. Select the model, click What do you know about me? and press Ask. Enter also asks by default. Queue is for practice tasks. Remember still prepares a draft.
 3. Use vault notes searches the seven note groups except Conversations by keyword and favors Memory for personal questions. It sends at most three 750-character excerpts and the last two chat turns to the local server. Check Notes supplied for the actual sources. Answers may be inaccurate.
-4. Click Draft note to copy a response into the note editor. Review it and click Remember only if you want to keep it. Clear chat or reload to discard the dashboard transcript. Changing the vault toggle also clears it. LM Studio may have its own logs. No paid fallback, external account actions, automatic memory writes or task execution. Browser voice recognition is separate and may be online.
+4. Click Draft note to copy a response into the note editor. Review it and click Remember only if you want to keep it. Clear chat or reload to discard the dashboard transcript. Changing the vault toggle also clears it. LM Studio may have its own logs. No paid fallback, external account actions, automatic memory writes or task execution.
 
 ## Run
 

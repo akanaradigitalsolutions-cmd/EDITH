@@ -1,4 +1,5 @@
 """EDITH practice queue. No task execution."""
+import voice
 import local_ai
 import transfer, sys, subprocess, zipfile, zlib
 import os, pathlib, json, secrets, threading, time, urllib.request, webbrowser
@@ -68,12 +69,21 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
     def do_GET(self):
+        if self.path=='/voice-ui.js' and self.headers.get('Host')==host:
+            return self.send((ROOT/'voice-ui.js').read_bytes(),'text/javascript; charset=utf-8')
         if self.path!='/' or self.headers.get('Host')!=host: return self.send_error(404)
         self.send((ROOT/'EDITH.html').read_bytes(),'text/html; charset=utf-8')
     def do_POST(self):
-        if self.path not in ('/lm','/jobs','/snapshot','/preview','/import','/finder') or self.headers.get('Host')!=host or self.headers.get('Origin')!='http://'+host or self.headers.get('Authorization')!='Bearer '+KEY: return self.send_error(403)
+        if self.path not in ('/speech','/listen-en-US','/listen-id-ID','/lm','/jobs','/snapshot','/preview','/import','/finder') or self.headers.get('Host')!=host or self.headers.get('Origin')!='http://'+host or self.headers.get('Authorization')!='Bearer '+KEY: return self.send_error(403)
         try:
             size=int(self.headers.get('Content-Length','0'))
+            if self.path.startswith('/listen-'):
+                if not 0<size<=4_000_000: raise ValueError()
+                try:
+                    text=voice.transcribe(self.rfile.read(size),self.path[8:])
+                except Exception:
+                    return self.send_error(422)
+                return self.send(json.dumps(dict(text=text)).encode(),'application/json')
             if self.path=='/snapshot':
                 return self.send(transfer.snapshot(),'application/zip')
             if self.path=='/finder' and sys.platform=='darwin':
@@ -85,6 +95,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(json.dumps(report).encode(),'application/json')
             if not 0<size<=24000: raise ValueError()
             body=json.loads(self.rfile.read(size))
+            if self.path=='/speech':
+                return self.send(voice.speak(body['text'],body['lang']),'audio/wav')
             if self.path=='/lm':
                 try:
                     result = dict(models=local_ai.models()) if body['action']=='models' else local_ai.ask(body)
@@ -98,6 +110,9 @@ class Handler(BaseHTTPRequestHandler):
         self.send(json.dumps(dict(jobs=jobs,telegram=status,notes=notes(),vault=str(VAULT),mac=sys.platform=='darwin',obsidian=(VAULT/'.obsidian').is_dir())).encode(),'application/json')
 
 if __name__=='__main__':
+    voice_python=ROOT/'.venv-voice/bin/python'
+    if sys.platform=='darwin' and voice_python.is_file() and pathlib.Path(sys.prefix)!=voice_python.parent.parent:
+        os.execv(str(voice_python),[str(voice_python),str(ROOT/'edith.py')])
     init()
     with ThreadingHTTPServer(('127.0.0.1',0),Handler) as server:
         host='127.0.0.1:'+str(server.server_port)
@@ -105,7 +120,7 @@ if __name__=='__main__':
             status='Connecting'
             threading.Thread(target=poll,daemon=True).start()
         url='http://'+host+'/#'+KEY
-        print('EDITH 0.4 • Dashboard opening. Press Ctrl+C to stop.',flush=True)
+        print('EDITH 0.5 • Dashboard opening. Press Ctrl+C to stop.',flush=True)
         if not webbrowser.open(url): print('Private dashboard URL:',url)
         try: server.serve_forever()
         except KeyboardInterrupt: pass

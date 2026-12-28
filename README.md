@@ -1,6 +1,16 @@
-# EDITH 0.5.1 • Obsidian edition
+# EDITH 0.6 • Obsidian edition
 
 The dashboard runs locally. The EDITH Brain folder is the only persistent application store. Knowledge, task requests, decision records and the optional Telegram cursor are ordinary Markdown. No database, model, hosted service or Obsidian plugin is required. Obsidian can remain closed.
+
+## Mac controls and Chrome rehearsal
+
+The Mac controls panel is separate from the practice queue. Enter “Open Booking.com” or “Buka kalkulator” and press Enter. Voice input follows the same route. Alternatively select a shortcut and click Preview. Check the exact target and click Approve once. Cancel or Escape discards it. Approvals expire after two minutes, are single-use and reset when EDITH restarts. Opening a preview stops wake mode. Re-enable it manually if needed.
+
+- Launch Calculator, Obsidian or Chrome. Website shortcuts open the Booking.com extranet, Agoda YCS, Google Ads, Google Analytics, Meta Ads Manager or Canva in your usual Chrome profile. Existing sessions may already be signed in. EDITH reports whether macOS accepted the request. It cannot verify account access or site contents.
+- Promotion demo fills and verifies an offline sample form in a temporary Chrome window. Enter whole IDR rates and a 1–99 percent discount. The result rounds down to whole rupiah and compares the discounted rate with the minimum. It excludes fees, taxes, commissions and stacked discounts. No data goes to an OTA. The test window closes automatically.
+- Only named shortcuts are supported. AI replies, Telegram messages, notes and practice approvals cannot trigger these actions. EDITH has no arbitrary desktop access.
+
+For a new Mac checkout, install Google Chrome and add Playwright to the environment from Mac voice controls with `uv pip install --python .venv-voice/bin/python playwright==1.66.1`. No additional browser download is required.
 
 ## Hey EDITH on Mac
 
@@ -9,7 +19,7 @@ Open the dashboard in Chrome, select EN or ID, enable Speak replies if desired, 
 - Say “Hey EDITH, what do you know about me?” as one sentence.
 - Or say “Hei EDITH”, wait for “Yes?”, then ask “Siapa nama saya?” within nine seconds.
 - Stop or Disable Hey EDITH releases the microphone. Switching tabs, changing language or reloading also turns it off. Re-enable it explicitly for each session. The Mac must be awake and this tab visible.
-- This mode uses local Whisper to transcribe short speech segments on this Mac. It may use extra CPU and battery. It checks for a direct address at the start of a phrase after a brief silence. Speech segments are processed in memory. Unmatched speech is discarded. It can miss the phrase or activate accidentally.
+- This mode uses local Whisper to transcribe short speech segments on this Mac. It may use extra CPU and battery. It checks for a direct address at the start of a phrase after a brief silence. Speech segments are processed in memory. Unmatched speech is discarded. It can miss the phrase or activate accidentally. Named Open commands route to a preview only.
 - A recognized question goes directly to local Ask, including the selected vault context. Anyone nearby could ask questions or hear private replies. Use in a private room. Uncheck Use vault notes to limit what is shared. Audio never authorizes a task, edits memory or activates an approval.
 - Keep the command field clear. For longer requests or noisy rooms, use the regular microphone and review your transcript before submitting.
 

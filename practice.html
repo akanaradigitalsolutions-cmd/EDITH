@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><title>EDITH • Offline rate rehearsal</title>
+<style>
+body{background:#061322;color:#e9f8ff;font:18px system-ui;margin:10vh auto;max-width:600px}
+small,output{color:#77f2ed}label{display:flex;justify-content:space-between;align-items:center;margin:18px 0}
+input,button{font:inherit;color:inherit;border:1px solid #45687a;background:#122638;border-radius:8px;padding:10px}
+button{background:#77f2ed;color:#07131e}output{display:block;font-size:26px;margin-top:20px}
+</style>
+<small>EDITH &nbsp; / &nbsp; OFFLINE PRACTICE</small><h1>Promotion rate check</h1>
+<p>Sample Deluxe Room · No account connected</p>
+<label>Base rate (IDR)<input id="base" type="number"></label>
+<label>Discount (%)<input id="discount" type="number"></label>
+<label>Minimum (IDR)<input id="floor" type="number"></label>
+<button>Check rate</button><output></output>
+<script>
+document.querySelector('button').onclick=()=>{
+ const read=id=>document.getElementById(id).valueAsNumber;
+ const value=Math.floor(read('base')*(100-read('discount'))/100);
+ document.querySelector('output').textContent='IDR '+value.toLocaleString('en-US')+' · '+(value<read('floor')?'Below minimum':'Meets minimum');
+}
+</script>

@@ -1,5 +1,6 @@
 """EDITH practice queue. No task execution."""
 import voice
+import mac_actions
 import local_ai
 import transfer, sys, subprocess, zipfile, zlib
 import os, pathlib, json, secrets, threading, time, urllib.request, webbrowser
@@ -69,12 +70,12 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
     def do_GET(self):
-        if self.path in ('/voice-ui.js','/wake-meter.js','/wake.js') and self.headers.get('Host')==host:
+        if self.path in ('/actions.js','/voice-ui.js','/wake-meter.js','/wake.js') and self.headers.get('Host')==host:
             return self.send((ROOT/self.path[1:]).read_bytes(),'text/javascript; charset=utf-8')
         if self.path!='/' or self.headers.get('Host')!=host: return self.send_error(404)
         self.send((ROOT/'EDITH.html').read_bytes(),'text/html; charset=utf-8')
     def do_POST(self):
-        if self.path not in ('/wake-en-US','/wake-id-ID','/speech','/listen-en-US','/listen-id-ID','/lm','/jobs','/snapshot','/preview','/import','/finder') or self.headers.get('Host')!=host or self.headers.get('Origin')!='http://'+host or self.headers.get('Authorization')!='Bearer '+KEY: return self.send_error(403)
+        if self.path not in ('/actions','/wake-en-US','/wake-id-ID','/speech','/listen-en-US','/listen-id-ID','/lm','/jobs','/snapshot','/preview','/import','/finder') or self.headers.get('Host')!=host or self.headers.get('Origin')!='http://'+host or self.headers.get('Authorization')!='Bearer '+KEY: return self.send_error(403)
         try:
             size=int(self.headers.get('Content-Length','0'))
             if self.path.startswith(('/listen-','/wake-')):
@@ -95,6 +96,14 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(json.dumps(report).encode(),'application/json')
             if not 0<size<=24000: raise ValueError()
             body=json.loads(self.rfile.read(size))
+            if self.path=='/actions':
+                try:
+                    result=mac_actions.handle(body)
+                except ValueError as exc:
+                    result=dict(error=str(exc))
+                except Exception:
+                    result=dict(error="Action failed. Check that the app and Playwright are installed.")
+                return self.send(json.dumps(result).encode(),'application/json')
             if self.path=='/speech':
                 return self.send(voice.speak(body['text'],body['lang']),'audio/wav')
             if self.path=='/lm':
@@ -120,7 +129,7 @@ if __name__=='__main__':
             status='Connecting'
             threading.Thread(target=poll,daemon=True).start()
         url='http://'+host+'/#'+KEY
-        print('EDITH 0.5.1 • Dashboard opening. Press Ctrl+C to stop.',flush=True)
+        print('EDITH 0.6 • Dashboard opening. Press Ctrl+C to stop.',flush=True)
         if not webbrowser.open(url): print('Private dashboard URL:',url)
         try: server.serve_forever()
         except KeyboardInterrupt: pass

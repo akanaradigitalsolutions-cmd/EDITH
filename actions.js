@@ -7,6 +7,7 @@ async function actionCall(body){
 }
 function pickAction(key){
  actionChoice.value=key;
+ $('#rateFields').hidden=key!=='rates';
  $('#demoFields').hidden=key!=='demo';
 }
 async function prepareAction(key){
@@ -14,6 +15,12 @@ async function prepareAction(key){
  stopAudio();
  pickAction(key);
  const params={};
+ if(key==='rates'){
+  for(const node of document.querySelectorAll('#rateFields input:not([type=file]),#rateFields select')){
+   if(!node.reportValidity())return;
+   params[node.id]=node.type==='number'?node.valueAsNumber:node.value;
+  }
+ }
  if(key==='demo'){
   for(const node of document.querySelectorAll('#demoFields input')){
    if(!node.reportValidity())return;
@@ -28,7 +35,7 @@ async function prepareAction(key){
   $('#actionDetail').textContent=plan.detail;
   $('#actionDialog').showModal();
   $('#decline').focus();
- }catch(e){actionStatus.textContent=e.message}
+ }catch(e){msg(e.message);actionStatus.textContent=e.message}
  finally{inFlight=false}
 }
 async function decide(run){
@@ -53,6 +60,20 @@ actionChoice.onchange=()=>{
  actionStatus.textContent=actionChoice.value==='demo'?'The promotion demo runs offline in a separate Chrome window.':'Review the destination before launching.';
 };
 async function openCommand(text){
+ if(/\bbooking(?:[. ]com)?\b/i.test(text)&&/\b(harga|prices?|rates?|biaya|tarif)\b/i.test(text)){
+  pickAction('rates');
+  try{
+   const {params}=await actionCall({action:'parseRate',text});
+   if(!params)throw Error('Check guest-rate details.');
+   for(const [key,value] of Object.entries(params)){
+    const node=$('#'+key);
+    if(key==='profile'&&value&&![...node.options].some(o=>o.value===value))throw Error('Refresh the profile list.');
+    node.value=value;
+   }
+   await prepareAction('rates');
+  }catch(e){msg(e.message);actionStatus.textContent=e.message}
+  return true;
+ }
  const normalized=text.toLowerCase().trim().replace(/[.!?]+$/,'').replace(/\s+/g,' ');
  const command=normalized.match(/^(?:(?:please|tolong) )?(?:open|launch|buka|bukakan) (.+)$/);
  if(!command)return false;
@@ -68,7 +89,20 @@ async function openCommand(text){
 }
 if(server)actionCall({action:'catalog'}).then(data=>{
  catalog=data;
+ for(const name of data.profiles)$('#profile').add(new Option(name,name));
  for(const [k,name] of Object.entries(data.options))actionChoice.add(new Option(name,k));
  pickAction('demo');
  $('#previewAction').disabled=false;
 }).catch(()=>actionStatus.textContent='Restart EDITH from the latest launcher.');
+
+$('#rateImage').onchange=async e=>{
+ const file=e.target.files[0],out=$('#scanResult');
+ if(!file)return;
+ if(file.size>8000000){out.textContent='Crop the rate image below 8 MB.';return}
+ out.textContent='Reading locally…';
+ try{
+  const {prices}=await (await vaultRequest('rate-image',file)).json();
+  out.textContent=prices.length?'Visible amounts, unverified · '+prices.join(' / '):'No IDR amount found. Try a clearer crop.';
+ }catch{out.textContent='Could not scan. Check the Mac Swift installation and the image.'}
+ finally{e.target.value=''}
+};

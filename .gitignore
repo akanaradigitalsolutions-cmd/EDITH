@@ -5,3 +5,4 @@ __pycache__/
 .DS_Store
 
 .venv-voice/
+chrome-profiles.local.json

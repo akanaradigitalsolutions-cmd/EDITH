@@ -1,4 +1,5 @@
 """Small fixed action catalog. No free-form paths, URLs or shell commands."""
+import hotel_lookup
 import secrets
 import subprocess
 import sys
@@ -26,6 +27,7 @@ ALIASES = {
     "promotion demo":"demo", "promo demo":"demo","demo promosi":"demo"
 }
 OPTIONS = {key:item[0] for key,item in {**APPS,**SITES}.items()}
+OPTIONS["rates"]="Booking.com guest rates"
 OPTIONS["demo"]="Promotion demo"
 ALIASES.update({name.lower():key for key,name in OPTIONS.items()})
 pending = {}
@@ -47,7 +49,9 @@ def preview(key, values):
     if key not in OPTIONS:
         raise ValueError("Unknown action")
     params = {}
-    if key == "demo":
+    if key=="rates":
+        params,detail=hotel_lookup.plan(values)
+    elif key == "demo":
         params = {k:values[k] for k in ("base","discount","floor")}
         rate_check(params)
         detail = (f"Local Chrome rehearsal · IDR {params['base']:,} less {params['discount']}% "
@@ -79,7 +83,9 @@ def launch(key,params):
         finally:
             browser_lock.release()
     args=["/usr/bin/open","-b"]
-    if key in APPS:
+    if key=="rates":
+        args=hotel_lookup.launch_args(params)
+    elif key in APPS:
         args.append(APPS[key][1])
     else:
         args.extend(["com.google.Chrome",SITES[key][1]])
@@ -111,7 +117,9 @@ def rehearse(params,headless=False):
 def handle(body):
     action=body["action"]
     if action=="catalog":
-        return dict(options=OPTIONS,aliases=ALIASES)
+        return dict(options=OPTIONS,aliases=ALIASES,profiles=list(hotel_lookup.profiles()))
+    if action=="parseRate":
+        return dict(params=hotel_lookup.parse(body["text"]))
     if action=="preview":
         return preview(body["key"],body.get("params",{}))
     if action not in ("cancel","run"):

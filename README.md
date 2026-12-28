@@ -1,6 +1,18 @@
-# EDITH 0.6 • Obsidian edition
+# EDITH 0.6.1 • Obsidian edition
 
 The dashboard runs locally. The EDITH Brain folder is the only persistent application store. Knowledge, task requests, decision records and the optional Telegram cursor are ordinary Markdown. No database, model, hosted service or Obsidian plugin is required. Obsidian can remain closed.
+
+## Booking.com guest rates on Mac
+
+Use Ask or Enter for a named-profile guest rate search. Example command in Indonesian
+
+    Buka Chrome dengan nama profile Example dan buka Booking.com, cek harga Blue Karma Seminyak tanggal 24 Januari 2027
+
+The English version also works with “Open Chrome profile Example and check Booking.com prices for Blue Karma Seminyak on 24 January 2027”. The date is check-in. The preview defaults to one night and two adults with no children in one room. Review the preview. Cancel to edit the fields in Mac controls, then preview again. Other properties require the guest rates form and return Booking.com search results. The ordinary Open Booking.com shortcut still opens the partner extranet.
+
+For named profiles, create chrome-profiles.local.json beside edith.py with a local mapping like `{"Example":"Profile 3"}`. Verify the exact final folder name in chrome://version in that profile. Update it if the Chrome profile changes. Never commit this file. An unrecognized profile name does not trigger a launch.
+
+Approval opens an IDR guest search only. Chrome handles the session. Confirm the profile avatar and occupancy. The dashboard cannot read an existing Chrome tab automatically. To check prices back in EDITH, use Shift+Command+4 to capture just the selected rate, then choose Read prices from a screenshot in the guest rates form. Requires Swift and macOS Vision. OCR returns unverified amounts, possibly including old prices. Compare with the actual page.
 
 ## Mac controls and Chrome rehearsal
 

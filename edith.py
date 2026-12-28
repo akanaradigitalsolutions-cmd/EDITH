@@ -1,5 +1,6 @@
 """EDITH practice queue. No task execution."""
 import voice
+import hotel_lookup
 import mac_actions
 import local_ai
 import transfer, sys, subprocess, zipfile, zlib
@@ -75,9 +76,13 @@ class Handler(BaseHTTPRequestHandler):
         if self.path!='/' or self.headers.get('Host')!=host: return self.send_error(404)
         self.send((ROOT/'EDITH.html').read_bytes(),'text/html; charset=utf-8')
     def do_POST(self):
-        if self.path not in ('/actions','/wake-en-US','/wake-id-ID','/speech','/listen-en-US','/listen-id-ID','/lm','/jobs','/snapshot','/preview','/import','/finder') or self.headers.get('Host')!=host or self.headers.get('Origin')!='http://'+host or self.headers.get('Authorization')!='Bearer '+KEY: return self.send_error(403)
+        if self.path not in ('/rate-image','/actions','/wake-en-US','/wake-id-ID','/speech','/listen-en-US','/listen-id-ID','/lm','/jobs','/snapshot','/preview','/import','/finder') or self.headers.get('Host')!=host or self.headers.get('Origin')!='http://'+host or self.headers.get('Authorization')!='Bearer '+KEY: return self.send_error(403)
         try:
             size=int(self.headers.get('Content-Length','0'))
+            if self.path=='/rate-image':
+                if not 0<size<=8_000_000: raise ValueError()
+                prices=hotel_lookup.visible_prices(self.rfile.read(size))
+                return self.send(json.dumps(dict(prices=prices)).encode(),'application/json')
             if self.path.startswith(('/listen-','/wake-')):
                 if not 0<size<=4_000_000: raise ValueError()
                 try:
@@ -129,7 +134,7 @@ if __name__=='__main__':
             status='Connecting'
             threading.Thread(target=poll,daemon=True).start()
         url='http://'+host+'/#'+KEY
-        print('EDITH 0.6 • Dashboard opening. Press Ctrl+C to stop.',flush=True)
+        print('EDITH 0.6.1 • Dashboard opening. Press Ctrl+C to stop.',flush=True)
         if not webbrowser.open(url): print('Private dashboard URL:',url)
         try: server.serve_forever()
         except KeyboardInterrupt: pass

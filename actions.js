@@ -282,3 +282,32 @@ $('#saveProcedure').onclick=async()=>{
  }catch{procedureStatus.textContent='Save failed. Your draft is still here.'}
  finally{busyDraft(false);showProcedureSize();refreshProcedures()}
 };
+
+const desktopBridge=window.webkit?.messageHandlers?.desktop;
+const scope09=$('#scope09'),mode09=$('#mode09'),text09=$('#text09');
+let desktopBusy=false;
+if(desktopBridge)$('#desktop').hidden=false;
+function desktopStatus(message,busy){
+ desktopBusy=busy;
+ $('#result09').textContent=message;
+ for(const node of [scope09,mode09,text09,$('#start09'),$('#settings09')])node.disabled=busy;
+ $('#stop09').disabled=!busy;
+ watch.disabled=busy||!$('#reviewSkill').hidden;
+ if(!busy){text09.value='';scope09.value='practice';scope09.onchange()}
+}
+scope09.onchange=()=>{
+ const live=scope09.value==='live';
+ $('#desktop').classList.toggle('live',live);
+ $('#settings09').hidden=!live;
+ $('#start09').textContent=live?'Start 7s timer':'Preview practice';
+ $('#help09').textContent=live?'After starting, switch to the correct account and hover over a labelled control for 7 seconds. Verify the preview. Live actions can change data immediately.':'Try the sample campaign window. No permissions needed.';
+};
+mode09.onchange=()=>{text09.hidden=mode09.value!=='fill'};
+$('#settings09').onclick=()=>desktopBridge.postMessage({mode:'settings'});
+$('#stop09').onclick=()=>desktopBridge.postMessage({mode:'cancel'});
+$('#start09').onclick=()=>{
+ if(watching||desktopBusy){$('#result09').textContent='Stop learning or cancel the current action first.';return}
+ if(mode09.value==='fill'&&!text09.value.trim()){text09.focus();return}
+ stopAudio();
+ desktopBridge.postMessage({mode:mode09.value,scope:scope09.value,text:mode09.value==='fill'?text09.value:''});
+};

@@ -19,12 +19,27 @@ final class Edith: NSObject, NSApplicationDelegate, NSWindowDelegate, WKUIDelega
     var web: WKWebView!
     var window: NSWindow!
     var item: NSStatusItem!
+    let control=MacControl()
+    var learningActive=false
+    @objc func cancelDesktop(){control.cancel()}
     let learning=Learning()
     @objc func stopLearning(){learning.stop()}
     func userContentController(_ controller:WKUserContentController, didReceive message:WKScriptMessage) {
         let origin=message.frameInfo.securityOrigin
-        guard message.frameInfo.isMainFrame, origin.host=="127.0.0.1", origin.port==port,
-              let action=message.body as? String else {return}
+        guard message.frameInfo.isMainFrame, origin.host=="127.0.0.1", origin.port==port else {return}
+        if message.name=="desktop",let body=message.body as? [String:String],let mode=body["mode"] {
+            if mode=="cancel" {control.cancel();return}
+            guard window.isKeyWindow,!learningActive,!control.busy else {return}
+            if mode=="settings" {
+                NSWorkspace.shared.open(URL(string:"x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!)
+                return
+            }
+            guard ["press","fill"].contains(mode),let text=body["text"],
+                  let scope=body["scope"],["live","practice"].contains(scope) else {return}
+            control.start(text:mode=="fill" ? text:nil,demo:scope=="practice")
+            return
+        }
+        guard !control.busy,let action=message.body as? String else {return}
         if action=="start" && window.isKeyWindow {learning.choose()}
         if action=="stop" {learning.stop()}
     }
@@ -33,8 +48,15 @@ final class Edith: NSObject, NSApplicationDelegate, NSWindowDelegate, WKUIDelega
     func applicationDidFinishLaunching(_ note: Notification) {
         let config = WKWebViewConfiguration()
         config.userContentController.add(self,name:"learning")
+        config.userContentController.add(self,name:"desktop")
+        control.report = { [weak self] message,busy in
+            guard let self else {return}
+            self.item.button?.title=busy ? "EDITH · "+(message.split(separator:"·").last.map(String.init) ?? "Review") : "EDITH"
+            self.web.callAsyncJavaScript("desktopStatus(message,busy)",arguments:["message":message,"busy":busy],in:nil,in:.page,completionHandler:nil)
+        }
         learning.update = { [weak self] state, labels in
             guard let self else {return}
+            self.learningActive=["watching","choosing"].contains(state)
             self.item.button?.title = state=="watching" ? "● EDITH LEARNING" : "EDITH"
             self.web.callAsyncJavaScript("learningUpdate(state,labels)",arguments:["state":state,"labels":labels],in:nil,in:.page,completionHandler:nil)
         }
@@ -46,7 +68,7 @@ final class Edith: NSObject, NSApplicationDelegate, NSWindowDelegate, WKUIDelega
         web.underPageBackgroundColor = NSColor(red:0.02,green:0.05,blue:0.09,alpha:1)
         window = NSWindow(contentRect:NSRect(x:0,y:0,width:1150,height:790),
                           styleMask:[.titled,.closable,.miniaturizable,.resizable],backing:.buffered,defer:false)
-        window.title = "EDITH 0.8 • Starting"
+        window.title = "EDITH 0.9 • Starting"
         window.minSize = NSSize(width:560,height:520)
         window.center()
         window.isReleasedWhenClosed = false
@@ -54,6 +76,9 @@ final class Edith: NSObject, NSApplicationDelegate, NSWindowDelegate, WKUIDelega
         window.contentView = web
         window.appearance = NSAppearance(named:.darkAqua)
         makeMenus()
+        for event in [NSWorkspace.willSleepNotification,NSWorkspace.sessionDidResignActiveNotification] {
+            NSWorkspace.shared.notificationCenter.addObserver(self,selector:#selector(sessionPaused(_:)),name:event,object:nil)
+        }
         show()
         guard let root = Bundle.main.object(forInfoDictionaryKey:"EdithRoot") as? String else { fail();return }
         child.currentDirectoryURL = URL(fileURLWithPath:root)
@@ -90,7 +115,7 @@ final class Edith: NSObject, NSApplicationDelegate, NSWindowDelegate, WKUIDelega
     }
     func commands() -> NSMenu {
         let m=NSMenu()
-        for (title,action,key) in [("Show EDITH",#selector(show),"1"),("Stop learning",#selector(stopLearning),""),("Microphone settings",#selector(permissions),""),
+        for (title,action,key) in [("Show EDITH",#selector(show),"1"),("Cancel desktop action",#selector(cancelDesktop),""),("Stop learning",#selector(stopLearning),""),("Microphone settings",#selector(permissions),""),
                                    ("Stop and quit EDITH",#selector(stop),"q")] {
             m.addItem(withTitle:title,action:action,keyEquivalent:key).target=self
         }
@@ -112,11 +137,16 @@ final class Edith: NSObject, NSApplicationDelegate, NSWindowDelegate, WKUIDelega
         item.button?.title="EDITH"
         item.menu=commands()
     }
+    @objc func sessionPaused(_ notification:Notification) {
+        control.cancel()
+        learning.stop()
+    }
     @objc func show(){window.makeKeyAndOrderFront(nil); NSApp.activate(ignoringOtherApps:true)}
     @objc func permissions(){NSWorkspace.shared.open(URL(string:"x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone")!)}
     @objc func stop(){ NSApp.terminate(nil) }
     func applicationShouldHandleReopen(_ sender:NSApplication,hasVisibleWindows flag:Bool)->Bool {show();return true}
     func windowShouldClose(_ sender:NSWindow)->Bool {
+        if control.busy {control.cancel()}
         learning.stop()
         web.evaluateJavaScript("stopAudio()")
         web.setMicrophoneCaptureState(.none)
@@ -125,20 +155,24 @@ final class Edith: NSObject, NSApplicationDelegate, NSWindowDelegate, WKUIDelega
     }
     func applicationWillTerminate(_ notification:Notification) {
         quitting=true
+        if control.busy {control.cancel()}
         learning.stop()
         lifetime.fileHandleForWriting.closeFile()
         if child.isRunning {child.terminate()}
     }
     func webView(_ view:WKWebView, didFinish navigation:WKNavigation!) {
+        if control.busy {control.cancel()}
         learning.stop()
-        window.title="EDITH 0.8 • Command deck"
+        window.title="EDITH 0.9 • Command deck"
         if CommandLine.arguments.contains("--smoke-test") {
+            guard control.testPractice() else {exit(4)}
             guard Workflow.labels("Google Ads budget private@example.org") == ["Google Ads","Check budget"] else {exit(3)}
             DispatchQueue.main.asyncAfter(deadline:.now()+3) {
                 view.callAsyncJavaScript("""
                 if (!$('#health').textContent.includes('Local vault') ||
                     !$('#actionChoice').options.length || typeof MediaRecorder === 'undefined' ||
                     !navigator.mediaDevices?.getUserMedia) return "startup";
+                if ($('#desktop').hidden || $('#scope09').value!=='practice') return 'control';
                 if ($('#learn').hidden) return "bridge";
                 $('#taskName').value='Sample';
                 learningUpdate('watching',['Check budget']);
@@ -172,7 +206,7 @@ final class Edith: NSObject, NSApplicationDelegate, NSWindowDelegate, WKUIDelega
                 return ready && !$('#actionDialog').open && $('#actionStatus').textContent==='Cancelled.';
                 """,arguments:[:],in:nil,in:.page) { result in
                     guard case .success(let ok) = result, ok as? Bool == true else {print(result);exit(2)}
-                    print("Native vault, procedure draft, learning draft, discard, profiles, preview and cancellation passed")
+                    print("Practice controls, approval checks, native vault, procedure draft, learning draft, discard, profiles, preview and cancellation passed")
                     NSApp.terminate(nil)
                 }
             }

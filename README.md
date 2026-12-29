@@ -1,6 +1,19 @@
-# EDITH 0.8 • Obsidian edition
+# EDITH 0.9 • Obsidian edition
 
 The dashboard runs locally. The EDITH Brain folder is the only persistent application store. Knowledge, task requests, decision records and the optional Telegram cursor are ordinary Markdown. No database, model, hosted service or Obsidian plugin is required. Obsidian can remain closed.
+
+## Desktop control on Mac
+
+Open **Mac controls → Desktop control · One action**. Start with **Practice window**. Select a button press or enter a sample campaign name for an empty field. Click **Preview practice**. The floating review panel expires after 30 seconds. **Approve once** updates the sample window. Try Cancel as well. Practice uses EDITH’s own controls and requires no additional permissions.
+
+For a live test, prepare a harmless labelled control in another application. Select **Live Mac window → Accessibility settings**. Only enable EDITH if you trust this local build. Accessibility is a broad macOS permission. Disable it again in System Settings → Privacy & Security → Accessibility when no longer needed. Rebuilding the locally signed app may require granting access again.
+
+1. Select **Live Mac window** and pick a press or a one-line fill (up to 240 UTF-16 units). Never enter credentials or sensitive data.
+2. Click **Start 7s timer**, switch to the intended window and hold the pointer over the target. EDITH checks the control under the pointer once when the countdown ends.
+3. Review the app, window title, control and proposed text. Verify the actual business profile and account yourself. A press can publish, purchase or change data, and a field can auto-save. Cancel if uncertain.
+4. Click **Approve once** or **Cancel**. The menu bar also has **Cancel desktop action** for pending actions. EDITH rechecks the target and uses macOS Accessibility to press a labelled button or link, or set a writable empty field. Unsupported controls are skipped. Check the result before retrying. Completed actions cannot be undone by cancelling.
+
+The live control defaults back to practice. It does not use global keyboard events, the clipboard, screenshots, model output or recorded procedures. No automatic replay is enabled.
 
 ## Draft a procedure with LM Studio
 

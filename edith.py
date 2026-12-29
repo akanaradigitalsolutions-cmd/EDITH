@@ -126,7 +126,7 @@ class Handler(BaseHTTPRequestHandler):
 if __name__=='__main__':
     voice_python=ROOT/'.venv-voice/bin/python'
     if sys.platform=='darwin' and voice_python.is_file() and pathlib.Path(sys.prefix)!=voice_python.parent.parent:
-        os.execv(str(voice_python),[str(voice_python),str(ROOT/'edith.py')])
+        os.execv(str(voice_python),[str(voice_python),str(ROOT/'edith.py'),*sys.argv[1:]])
     init()
     with ThreadingHTTPServer(('127.0.0.1',0),Handler) as server:
         host='127.0.0.1:'+str(server.server_port)
@@ -134,7 +134,16 @@ if __name__=='__main__':
             status='Connecting'
             threading.Thread(target=poll,daemon=True).start()
         url='http://'+host+'/#'+KEY
-        print('EDITH 0.6.1 • Dashboard opening. Press Ctrl+C to stop.',flush=True)
-        if not webbrowser.open(url): print('Private dashboard URL:',url)
+        if '--native' in sys.argv:
+            def watch_parent():
+                try:
+                    sys.stdin.buffer.read()
+                finally:
+                    server.shutdown()
+            threading.Thread(target=watch_parent,daemon=True).start()
+            print(url,flush=True)
+        else:
+            print('EDITH 0.7 • Dashboard opening. Press Ctrl+C to stop.',flush=True)
+            if not webbrowser.open(url): print('Private dashboard URL:',url)
         try: server.serve_forever()
         except KeyboardInterrupt: pass

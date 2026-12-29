@@ -1,0 +1,163 @@
+import AppKit
+import WebKit
+
+
+@main
+@MainActor
+final class Edith: NSObject, NSApplicationDelegate, NSWindowDelegate, WKUIDelegate, WKNavigationDelegate, WKDownloadDelegate {
+    static func main() {
+        let app = NSApplication.shared
+        let delegate = Edith()
+        app.delegate = delegate
+        app.setActivationPolicy(.regular)
+        withExtendedLifetime(delegate) { app.run() }
+    }
+    let child = Process()
+    let output = Pipe()
+    let lifetime = Pipe()
+    var port: Int?
+    var web: WKWebView!
+    var window: NSWindow!
+    var item: NSStatusItem!
+    var quitting = false
+
+    func applicationDidFinishLaunching(_ note: Notification) {
+        let config = WKWebViewConfiguration()
+        config.websiteDataStore = .nonPersistent()
+        config.mediaTypesRequiringUserActionForPlayback = []
+        web = WKWebView(frame: .zero, configuration: config)
+        web.uiDelegate = self
+        web.navigationDelegate = self
+        web.underPageBackgroundColor = NSColor(red:0.02,green:0.05,blue:0.09,alpha:1)
+        window = NSWindow(contentRect:NSRect(x:0,y:0,width:1150,height:790),
+                          styleMask:[.titled,.closable,.miniaturizable,.resizable],backing:.buffered,defer:false)
+        window.title = "EDITH 0.7 • Starting"
+        window.minSize = NSSize(width:560,height:520)
+        window.center()
+        window.isReleasedWhenClosed = false
+        window.delegate = self
+        window.contentView = web
+        window.appearance = NSAppearance(named:.darkAqua)
+        makeMenus()
+        show()
+        guard let root = Bundle.main.object(forInfoDictionaryKey:"EdithRoot") as? String else { fail();return }
+        child.currentDirectoryURL = URL(fileURLWithPath:root)
+        child.executableURL = URL(fileURLWithPath:root+"/.venv-voice/bin/python")
+        child.arguments = ["-B",root+"/edith.py","--native"]
+        var env = ProcessInfo.processInfo.environment
+        env["PATH"] = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+        child.environment = env
+        child.standardOutput = output
+        child.standardInput = lifetime
+        child.terminationHandler = { [weak self] _ in DispatchQueue.main.async { [weak self] in self?.fail() } }
+        do { try child.run() } catch {fail();return}
+        let handle = output.fileHandleForReading
+        DispatchQueue.global().async { [weak self] in
+            let bytes = handle.availableData
+            DispatchQueue.main.async { [weak self] in
+                guard let self, let address = String(data:bytes,encoding:.utf8)?.trimmingCharacters(in:.whitespacesAndNewlines),
+                      let url=URL(string:address),url.scheme=="http",url.host=="127.0.0.1",let p=url.port,
+                      url.fragment != nil else {self?.fail();return}
+                self.port=p
+                self.web.load(URLRequest(url:url))
+            }
+        }
+    }
+    func fail() {
+        if quitting {return}
+        quitting=true
+        if CommandLine.arguments.contains("--smoke-test") {exit(1)}
+        let alert=NSAlert()
+        alert.messageText="EDITH's local service stopped"
+        alert.informativeText="Check the checkout and .venv-voice folder. Rebuild the app if the project moved."
+        alert.runModal()
+        NSApp.terminate(nil)
+    }
+    func commands() -> NSMenu {
+        let m=NSMenu()
+        for (title,action,key) in [("Show EDITH",#selector(show),"1"),("Microphone settings",#selector(permissions),""),
+                                   ("Stop and quit EDITH",#selector(stop),"q")] {
+            m.addItem(withTitle:title,action:action,keyEquivalent:key).target=self
+        }
+        return m
+    }
+    func makeMenus() {
+        let main=NSMenu()
+        let app=NSMenuItem()
+        main.addItem(app)
+        app.submenu=commands()
+        let edit=NSMenuItem()
+        main.addItem(edit)
+        edit.submenu=NSMenu(title:"Edit")
+        for (title,key) in [("Undo","z"),("Cut","x"),("Copy","c"),("Paste","v"),("Select All","a")] {
+            edit.submenu?.addItem(withTitle:title,action:Selector(title=="Select All" ? "selectAll:" : title.lowercased()+":"),keyEquivalent:key)
+        }
+        NSApp.mainMenu=main
+        item=NSStatusBar.system.statusItem(withLength:NSStatusItem.variableLength)
+        item.button?.title="EDITH"
+        item.menu=commands()
+    }
+    @objc func show(){window.makeKeyAndOrderFront(nil); NSApp.activate(ignoringOtherApps:true)}
+    @objc func permissions(){NSWorkspace.shared.open(URL(string:"x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone")!)}
+    @objc func stop(){ NSApp.terminate(nil) }
+    func applicationShouldHandleReopen(_ sender:NSApplication,hasVisibleWindows flag:Bool)->Bool {show();return true}
+    func windowShouldClose(_ sender:NSWindow)->Bool {
+        web.evaluateJavaScript("stopAudio()")
+        web.setMicrophoneCaptureState(.none)
+        sender.orderOut(nil)
+        return false
+    }
+    func applicationWillTerminate(_ notification:Notification) {
+        quitting=true
+        lifetime.fileHandleForWriting.closeFile()
+        if child.isRunning {child.terminate()}
+    }
+    func webView(_ view:WKWebView, didFinish navigation:WKNavigation!) {
+        window.title="EDITH 0.7 • Command deck"
+        if CommandLine.arguments.contains("--smoke-test") {
+            DispatchQueue.main.asyncAfter(deadline:.now()+3) {
+                view.callAsyncJavaScript("""
+                if (!$('#health').textContent.includes('Local vault') ||
+                    !$('#actionChoice').options.length || typeof MediaRecorder === 'undefined' ||
+                    !navigator.mediaDevices?.getUserMedia) return false;
+                const profile=catalog.profiles[0];
+                await openCommand('Open Google Ads'+(profile?' in Chrome profile '+profile:''));
+                const ready=$('#actionDialog').open && $('#actionDetail').textContent.includes('ads.google.com')
+                    && (!profile || $('#actionDetail').textContent.includes(profile));
+                await decide(false);
+                return ready && !$('#actionDialog').open && $('#actionStatus').textContent==='Cancelled.';
+                """,arguments:[:],in:nil,in:.page) { result in
+                    guard case .success(let ok) = result, ok as? Bool == true else {exit(2)}
+                    print("Native vault, media API, shortcut preview and cancellation passed")
+                    NSApp.terminate(nil)
+                }
+            }
+        }
+    }
+    func webView(_ view:WKWebView, decidePolicyFor action:WKNavigationAction,decisionHandler:@escaping(WKNavigationActionPolicy)->Void){
+        guard let url=action.request.url,let p=port else {decisionHandler(.cancel);return}
+        if action.shouldPerformDownload && url.absoluteString.hasPrefix("blob:http://127.0.0.1:\(p)/") {decisionHandler(.download);return}
+        decisionHandler(url.scheme=="http" && url.host=="127.0.0.1" && url.port==p && url.path=="/" ? .allow:.cancel)
+    }
+    func webView(_ webView:WKWebView,navigationAction:WKNavigationAction,didBecome download:WKDownload){download.delegate=self}
+    func download(_ download:WKDownload,decideDestinationUsing response:URLResponse,suggestedFilename:String,completionHandler:@escaping(URL?)->Void){
+        let panel=NSSavePanel()
+        panel.nameFieldStringValue="EDITH-Brain.zip"
+        panel.beginSheetModal(for:window){choice in completionHandler(choice == .OK ? panel.url:nil)}
+    }
+    func webView(_ view: WKWebView,runOpenPanelWith parameters:WKOpenPanelParameters,initiatedByFrame frame:WKFrameInfo,completionHandler:@escaping ([URL]?)->Void){
+        let panel=NSOpenPanel()
+        panel.beginSheetModal(for:window){choice in completionHandler(choice == .OK ? panel.urls:nil)}
+    }
+    func webView(_ view:WKWebView,runJavaScriptConfirmPanelWithMessage message:String,initiatedByFrame frame:WKFrameInfo,completionHandler:@escaping(Bool)->Void){
+        let alert=NSAlert()
+        alert.messageText=message
+        alert.addButton(withTitle:"Continue")
+        alert.addButton(withTitle:"Cancel")
+        alert.beginSheetModal(for:window){choice in completionHandler(choice == .alertFirstButtonReturn)}
+    }
+    func webView(_ view:WKWebView,requestMediaCapturePermissionFor origin:WKSecurityOrigin,initiatedByFrame frame:WKFrameInfo,type:WKMediaCaptureType,decisionHandler:@escaping(WKPermissionDecision)->Void){
+        guard frame.isMainFrame,origin.host=="127.0.0.1",origin.port==port,type == .microphone,window.isVisible else {decisionHandler(.deny);return}
+        decisionHandler(.prompt)
+    }
+}

@@ -19,7 +19,11 @@ def profiles():
     if not MAPPING.is_file():
         return {}
     entries=json.loads(MAPPING.read_text(encoding="utf8"))
-    return {k:v for k,v in entries.items() if re.fullmatch(r"Default|Profile [0-9]+",v)}
+    if not isinstance(entries,dict):
+        raise ValueError("Check chrome-profiles.local.json.")
+    return {k:v for k,v in entries.items() if k.strip() and isinstance(v,str)
+            and re.fullmatch(r"Default|Profile [0-9]+",v)
+            and (Path.home()/"Library/Application Support/Google/Chrome"/v/"Preferences").is_file()}
 
 
 def parse(command):
@@ -54,11 +58,18 @@ def parse(command):
     return dict(profile=selected,hotel=BLUE,arrival=str(dates[0]),departure=str(end),adults=number('adults?|dewasa|orang',2))
 
 
-def plan(values):
-    name=values.get("profile","")
+def profile_directory(name):
+    if not isinstance(name,str):
+        raise ValueError("Invalid Chrome profile.")
     directory=profiles().get(name)
     if name and not directory:
         raise ValueError("Unknown Chrome profile. No other profile was opened.")
+    return directory
+
+
+def plan(values):
+    name=values.get("profile","")
+    directory=profile_directory(name)
     hotel=values["hotel"].strip()
     adults=values["adults"]
     start=date.fromisoformat(values["arrival"])
@@ -70,7 +81,7 @@ def plan(values):
         url=ORIGIN+"/hotel/id/blue-karma.en-gb.html?"+urlencode(query)+"#availability"
     else:
         url=ORIGIN+"/searchresults.en-gb.html?"+urlencode(dict(ss=hotel,**query))
-    detail=(f"Chrome · {name or 'current profile'} · {hotel} · {start} → {end} · "
+    detail=(f"Chrome · {name or 'let Chrome choose'} · {hotel} · {start} → {end} · "
             f"{adults} adult(s), 0 children, 1 room · IDR. Open guest rates only on www.booking.com.")
     return dict(profile=name,directory=directory,url=url),detail
 

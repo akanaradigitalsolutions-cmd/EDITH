@@ -1,6 +1,20 @@
-# EDITH 0.6.1 • Obsidian edition
+# EDITH 0.7 • Obsidian edition
 
 The dashboard runs locally. The EDITH Brain folder is the only persistent application store. Knowledge, task requests, decision records and the optional Telegram cursor are ordinary Markdown. No database, model, hosted service or Obsidian plugin is required. Obsidian can remain closed.
+
+## EDITH.app on Mac
+
+For an existing installation with the Mac voice environment and Xcode Command Line Tools, quit EDITH first (including any Terminal dashboard). From the checkout, run
+
+```sh
+git pull --ff-only && ./mac/build.sh && open "$HOME/Applications/EDITH.app"
+```
+
+For a fresh installation, follow the Mac voice setup below first. The locally signed Swift app embeds the dashboard in WebKit and starts its own loopback Python service. Keep this checkout and its .venv-voice folder in place. Rebuild if the checkout moves. Finder launches use the default vault alongside edith.py and may lack Terminal environment variables. If prompted, grant access to the project folder. No Chrome extension is required.
+
+Close the window to stop listening and keep the service available. Use the EDITH menu bar item or Command+1 to reopen it. Hey EDITH is opt-in while the dashboard is visible. The menu links to Microphone settings. Command+Q stops EDITH and its service. Apps and sites already opened stay open. Recent actions shows the last eight decisions or errors in this dashboard session.
+
+Select a Chrome profile in Mac controls for Chrome, guest rates or any business shortcut. You can also type “Open Google Ads in Chrome profile Example” or “Buka Canva dengan profil Example”. The selection lasts until changed or the dashboard reloads. “Let Chrome choose” leaves routing to Chrome. A named profile must have a local mapping and an existing Chrome Preferences file. EDITH checks the mapping again on approval. Check the account inside the site before working. EDITH cannot verify the signed-in business identity or operate arbitrary desktop controls.
 
 ## Booking.com guest rates on Mac
 

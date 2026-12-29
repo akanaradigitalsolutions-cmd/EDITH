@@ -56,10 +56,15 @@ def preview(key, values):
         rate_check(params)
         detail = (f"Local Chrome rehearsal · IDR {params['base']:,} less {params['discount']}% "
                   f"· minimum IDR {params['floor']:,}. No live site or submission.")
+    elif key in SITES or key=="chrome":
+        name=values.get("profile","")
+        directory=hotel_lookup.profile_directory(name)
+        url=SITES[key][1] if key in SITES else "chrome://newtab/"
+        if name:
+            params=dict(profile=name,directory=directory,url=url)
+        detail=f"Chrome · {name or 'let Chrome choose'} · {url}. Verify the signed-in account."
     elif key in APPS:
         detail = "Launch or focus the Mac app " + APPS[key][0]
-    else:
-        detail = "Open in your regular Chrome profile · " + SITES[key][1]
     with lock:
         now=time.monotonic()
         for ref in list(pending):
@@ -83,7 +88,7 @@ def launch(key,params):
         finally:
             browser_lock.release()
     args=["/usr/bin/open","-b"]
-    if key=="rates":
+    if key=="rates" or params.get("directory"):
         args=hotel_lookup.launch_args(params)
     elif key in APPS:
         args.append(APPS[key][1])
@@ -117,7 +122,7 @@ def rehearse(params,headless=False):
 def handle(body):
     action=body["action"]
     if action=="catalog":
-        return dict(options=OPTIONS,aliases=ALIASES,profiles=list(hotel_lookup.profiles()))
+        return dict(browserKeys=[*SITES,"chrome","rates"],options=OPTIONS,aliases=ALIASES,profiles=list(hotel_lookup.profiles()))
     if action=="parseRate":
         return dict(params=hotel_lookup.parse(body["text"]))
     if action=="preview":

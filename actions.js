@@ -7,6 +7,7 @@ async function actionCall(body){
 }
 function pickAction(key){
  actionChoice.value=key;
+ $('#profileBox').hidden=!catalog?.browserKeys.includes(key);
  $('#rateFields').hidden=key!=='rates';
  $('#demoFields').hidden=key!=='demo';
 }
@@ -15,6 +16,7 @@ async function prepareAction(key){
  stopAudio();
  pickAction(key);
  const params={};
+ if(!$('#profileBox').hidden)params.profile=$('#profile').value;
  if(key==='rates'){
   for(const node of document.querySelectorAll('#rateFields input:not([type=file]),#rateFields select')){
    if(!node.reportValidity())return;
@@ -49,7 +51,13 @@ async function decide(run){
   actionStatus.textContent=result.message;
   msg(result.message);
  }catch(e){actionStatus.textContent=e.message;msg(e.message)}
- finally{inFlight=false;$('#previewAction').disabled=false}
+ finally{
+  inFlight=false;$('#previewAction').disabled=false;
+  const list=$('#recentActions'),row=document.createElement('li');
+  row.textContent=[new Date().toLocaleTimeString(),$('#actionTitle').textContent,$('#actionDetail').textContent,actionStatus.textContent].join(' · ');
+  list.prepend(row);
+  if(list.children.length>8)list.lastElementChild.remove();
+ }
 }
 $('#actionDialog').oncancel=e=>{e.preventDefault();decide(false)};
 $('#decline').onclick=()=>decide(false);
@@ -68,7 +76,7 @@ async function openCommand(text){
    for(const [key,value] of Object.entries(params)){
     const node=$('#'+key);
     if(key==='profile'&&value&&![...node.options].some(o=>o.value===value))throw Error('Refresh the profile list.');
-    node.value=value;
+    if(key!=='profile'||value)node.value=value;
    }
    await prepareAction('rates');
   }catch(e){msg(e.message);actionStatus.textContent=e.message}
@@ -77,7 +85,16 @@ async function openCommand(text){
  const normalized=text.toLowerCase().trim().replace(/[.!?]+$/,'').replace(/\s+/g,' ');
  const command=normalized.match(/^(?:(?:please|tolong) )?(?:open|launch|buka|bukakan) (.+)$/);
  if(!command)return false;
- const target=command[1];
+ let target=command[1];
+ const named=target.match(/^(.+?) (?:in |with |di |dengan )?(?:chrome )?(?:profile|profil) (.+)$/);
+ if(named){
+  const matches=catalog?.profiles.filter(n=>n.toLowerCase()===named[2]);
+  if(matches?.length!==1||!catalog.browserKeys.includes(catalog.aliases[named[1]])){
+   msg('Check the shortcut and Chrome profile in Mac controls.');return true;
+  }
+  target=named[1];
+  $('#profile').value=matches[0];
+ }
  if(!catalog||!Object.hasOwn(catalog.aliases,target)){
   msg('No matching shortcut. Select a destination under Mac controls.');
   return true;

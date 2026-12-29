@@ -1,6 +1,18 @@
-# EDITH 0.7 • Obsidian edition
+# EDITH 0.7.1 • Obsidian edition
 
 The dashboard runs locally. The EDITH Brain folder is the only persistent application store. Knowledge, task requests, decision records and the optional Telegram cursor are ordinary Markdown. No database, model, hosted service or Obsidian plugin is required. Obsidian can remain closed.
+
+## Learning mode on Mac
+
+Use the native app on macOS 14 or newer. In Mac controls, enter a task name and click **Choose window**. Select one separate work window with sample data. Keep credentials, bookings, guest names and unrelated tabs out of that window. Switching tabs in the same window changes what EDITH sees. Microphone wake mode stops when you begin.
+
+While the menu bar shows EDITH LEARNING, Apple Vision scans changed frames at most about once every four seconds. Only predefined English and Indonesian topics such as campaigns, photos, availability and budget reach the draft. EDITH does not save screenshots, raw OCR, clicks or keystrokes. No model call is made during observation. Short steps can be missed and sidebar text can look like activity.
+
+Click **Stop learning** in the dashboard or EDITH menu. Closing the window stops learning too. A session ends after ten minutes and the draft is limited to 35 observations. Review the order, remove unrelated topics, and add exact steps and business rules. **Discard** clears the draft. **Save to Skills** writes the edited text into the local Obsidian vault. With Use vault notes checked, ask a question containing the task name for later recall. This is searchable reference memory. It does not retrain Qwen or give the note permission to perform actions.
+
+## Business profiles on Mac
+
+Expand **Business profiles** to list available Chrome profiles. In the intended Chrome window open `chrome://version` and compare the final folder of Profile Path. If macOS limits discovery, select **Enter folder** and type only the final component, such as `Profile 3` or `Default`. Enter a unique business name, click **Link profile** and confirm. Unlink removes only the EDITH mapping. Your profile links stay in the ignored local JSON file. Site accounts can change within a profile. Verify the account before making changes.
 
 ## EDITH.app on Mac
 

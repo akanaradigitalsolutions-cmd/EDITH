@@ -121,6 +121,10 @@ def rehearse(params,headless=False):
 
 def handle(body):
     action=body["action"]
+    if action in ("inspectProfiles","addProfile","removeProfile"):
+        if sys.platform!="darwin":
+            raise ValueError("Profile manager requires Mac.")
+        return hotel_lookup.manage(body)
     if action=="catalog":
         return dict(browserKeys=[*SITES,"chrome","rates"],options=OPTIONS,aliases=ALIASES,profiles=list(hotel_lookup.profiles()))
     if action=="parseRate":

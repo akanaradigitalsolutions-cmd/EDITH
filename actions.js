@@ -123,3 +123,92 @@ $('#rateImage').onchange=async e=>{
  }catch{out.textContent='Could not scan. Check the Mac Swift installation and the image.'}
  finally{e.target.value=''}
 };
+
+let managing=false;
+async function profilesPanel(body={action:'inspectProfiles'}){
+ if(managing||!catalog)return;
+ managing=true;
+ const status=$('#profileStatus'), picker=$('#detected'), select=$('#profile');
+ try{
+  const data=await actionCall(body);
+  const previous=select.value;
+  catalog.profiles=data.profiles;
+  select.replaceChildren(new Option('Let Chrome choose',''));
+  for(const name of data.profiles)select.add(new Option(name,name));
+  if(data.profiles.includes(previous))select.value=previous;
+  if(body.action==='addProfile'){select.value=body.name;$('#businessName').value=''}
+  picker.replaceChildren(new Option('Select Chrome profile',''));
+  for(const [directory,name] of Object.entries(data.choices)){
+   const option=new Option(name===directory?directory:name+' · '+directory,directory);
+   option.dataset.display=name;picker.add(option);
+  }
+  picker.add(new Option('Enter folder from chrome://version…','manual'));
+  $('#folderID').hidden=true;
+  $('#links').replaceChildren();
+  for(const [name,directory] of Object.entries(data.links)){
+   const row=document.createElement('div'),remove=document.createElement('button');
+   row.textContent=name+' → '+directory+(data.profiles.includes(name)?'':' (missing)');
+   remove.textContent='Unlink';
+   remove.onclick=()=>{if(confirm('Remove the EDITH link for '+name+'? Chrome stays unchanged.'))profilesPanel({action:'removeProfile',name,directory})};
+   row.append(remove);$('#links').append(row);
+  }
+  status.textContent=(picker.options.length-2)+' profiles found · '+data.profiles.length+' active links';
+ }catch(e){status.textContent=e.message}
+ finally{managing=false}
+}
+$('#business').ontoggle=()=>{if($('#business').open)profilesPanel()};
+$('#scanProfiles').onclick=()=>profilesPanel();
+$('#detected').onchange=()=>$('#folderID').hidden=$('#detected').value!=='manual';
+$('#linkProfile').onclick=()=>{
+ const picker=$('#detected'),name=$('#businessName').value.trim();
+ if(!name||!picker.value){$('#profileStatus').textContent='Choose a profile and enter a business name.';return}
+ const option=picker.selectedOptions[0],manual=picker.value==='manual';
+ const directory=manual?$('#folderID').value.trim():picker.value;
+ if(manual&&!/^(Default|Profile [0-9]+)$/.test(directory)){$('#profileStatus').textContent='Enter Default or Profile followed by a space and number.';return}
+ if(confirm('Link '+name+' to '+(manual?directory:option.text)+' on this Mac?'))profilesPanel({action:'addProfile',name,directory,manual,display:option.dataset.display});
+};
+
+const bridge=window.webkit?.messageHandlers?.learning;
+const watch=$('#watch'),draft=$('#skillDraft'),taskName=$('#taskName'),learnStatus=$('#learnStatus');
+let watching=false,steps=[],previousLabels=[];
+if(bridge)$('#learn').hidden=false;
+watch.onclick=()=>{
+ if(watching){bridge.postMessage('stop');return}
+ if(!taskName.value.trim()){taskName.focus();learnStatus.textContent='Enter a task name first.';return}
+ stopAudio();
+ steps=[];previousLabels=[];
+ bridge.postMessage('start');
+};
+function learningUpdate(state,labels){
+ watching=['watching','choosing'].includes(state);
+ $('#learn').classList.toggle('active',watching);
+ taskName.disabled=watching;
+ watch.textContent=watching?'Stop learning':'Choose window';
+ if(watching){
+  const added=labels.filter(label=>!previousLabels.includes(label));
+  previousLabels=labels;
+  if(added.length&&steps.length<35)steps.push(added.join(' · '));
+  learnStatus.textContent=state==='choosing'?'Select one work window…':'● Learning · '+steps.length+' observations · '+(steps.at(-1)||'Waiting for familiar terms');
+  return;
+ }
+ if(state==='cancelled'){learnStatus.textContent='Off · Selection cancelled.';return}
+ learnStatus.textContent=({timeout:'Time limit reached.',error:'Capture ended. Check screen sharing permissions.'}[state]||'Stopped.')+
+  (steps.length?' Review inferred topics and add the actual steps.':' No topics detected. Add steps manually or discard.');
+ draft.value=[taskName.value.trim(),'Observed topics in order (verify manually)',...steps.map((s,i)=>(i+1)+'. '+s)].join('\n');
+ $('#reviewSkill').hidden=false;watch.disabled=true;
+}
+function resetSkill(text){
+ steps=[];previousLabels=[];draft.value='';taskName.value='';
+ $('#reviewSkill').hidden=true;watch.disabled=false;learnStatus.textContent=text;
+}
+$('#dropSkill').onclick=()=>resetSkill('Discarded · nothing saved.');
+$('#keepSkill').onclick=async()=>{
+ const text=draft.value.trim();
+ if(!text||text.length>4000){learnStatus.textContent='Enter 1–4000 characters.';return}
+ $('#keepSkill').disabled=$('#dropSkill').disabled=draft.disabled=true;
+ try{
+  await vaultRequest('jobs',JSON.stringify({action:'remember',id:'Skills',text}));
+  resetSkill('Saved to Obsidian · Skills');sync();
+ }catch{learnStatus.textContent='Save failed. Check the vault and try again.'}
+ finally{$('#keepSkill').disabled=$('#dropSkill').disabled=draft.disabled=false}
+};

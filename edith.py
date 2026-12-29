@@ -143,7 +143,7 @@ if __name__=='__main__':
             threading.Thread(target=watch_parent,daemon=True).start()
             print(url,flush=True)
         else:
-            print('EDITH 0.7 • Dashboard opening. Press Ctrl+C to stop.',flush=True)
+            print('EDITH 0.7.1 • Dashboard opening. Press Ctrl+C to stop.',flush=True)
             if not webbrowser.open(url): print('Private dashboard URL:',url)
         try: server.serve_forever()
         except KeyboardInterrupt: pass

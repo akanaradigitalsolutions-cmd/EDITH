@@ -1,7 +1,7 @@
 """Guest-facing Booking.com links, with locally configured Chrome profiles."""
 from datetime import date, timedelta
 from pathlib import Path
-import json
+import json, os, secrets, threading
 import re
 from urllib.parse import urlencode
 
@@ -15,15 +15,70 @@ MONTHS = {word:i for i,words in enumerate([
 ],1) for word in words.split()}
 
 
-def profiles():
+CHROME=Path.home()/"Library/Application Support/Google/Chrome"
+PROFILE_LOCK=threading.Lock()
+
+
+def mappings():
     if not MAPPING.is_file():
         return {}
     entries=json.loads(MAPPING.read_text(encoding="utf8"))
     if not isinstance(entries,dict):
         raise ValueError("Check chrome-profiles.local.json.")
-    return {k:v for k,v in entries.items() if k.strip() and isinstance(v,str)
-            and re.fullmatch(r"Default|Profile [0-9]+",v)
-            and (Path.home()/"Library/Application Support/Google/Chrome"/v/"Preferences").is_file()}
+    return entries
+
+
+def available(directory):
+    return (isinstance(directory,str) and re.fullmatch(r"Default|Profile [0-9]+",directory)
+            and (CHROME/directory/"Preferences").is_file())
+
+
+def profiles():
+    return {k:v for k,v in mappings().items() if k.strip() and available(v)}
+
+
+def manage(body):
+    with PROFILE_LOCK:
+        state=CHROME/"Local State"
+        try:
+            cache=json.loads(state.read_text(encoding="utf8"))["profile"]["info_cache"]
+        except (OSError,ValueError,KeyError,TypeError):
+            # Some Macs restrict Chrome metadata. Use only standard folder IDs.
+            try:
+                cache={p.name:{} for p in CHROME.iterdir() if available(p.name)}
+            except OSError:
+                cache={d:{} for d in mappings().values() if available(d)}
+        choices={d:info.get("name") or d for d,info in cache.items() if available(d)}
+        saved=mappings()
+        if body["action"]!="inspectProfiles":
+            name=body["name"]
+            if body["action"]=="addProfile":
+                directory=body["directory"]
+                if body.get("manual") is True:
+                    if not available(directory):
+                        raise ValueError("Verify the last folder in Chrome Profile Path.")
+                elif directory not in choices or choices[directory]!=body["display"]:
+                    raise ValueError("Chrome profiles changed. Refresh and check again.")
+                if not re.fullmatch(r"[\w .&'-]{1,60}",name) or name!=" ".join(name.split()):
+                    raise ValueError("Use a short business name with single spaces.")
+                if name.casefold() in {key.casefold() for key in saved}:
+                    raise ValueError("Business name already linked. Remove the old link first.")
+                saved[name]=directory
+            elif body["action"]=="removeProfile":
+                if name not in saved or saved[name]!=body["directory"]:
+                    raise ValueError("Link changed. Refresh before removing.")
+                del saved[name]
+            else:
+                raise ValueError("Unknown profile action.")
+            tmp=MAPPING.with_suffix("."+secrets.token_hex(8)+".tmp")
+            try:
+                with tmp.open("x",encoding="utf8") as f:
+                    os.chmod(tmp,0o600)
+                    json.dump(saved,f,ensure_ascii=False,indent=2)
+                os.replace(tmp,MAPPING)
+            finally:
+                tmp.unlink(missing_ok=True)
+        return dict(choices=choices,links=saved,profiles=list(profiles()))
 
 
 def parse(command):

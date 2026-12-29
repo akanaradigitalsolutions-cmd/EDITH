@@ -1,6 +1,14 @@
-# EDITH 0.7.1 • Obsidian edition
+# EDITH 0.8 • Obsidian edition
 
 The dashboard runs locally. The EDITH Brain folder is the only persistent application store. Knowledge, task requests, decision records and the optional Telegram cursor are ordinary Markdown. No database, model, hosted service or Obsidian plugin is required. Obsidian can remain closed.
+
+## Draft a procedure with LM Studio
+
+Open **Mac controls → Draft a procedure · Local AI**. Select one to four Skills from the same business and workflow, up to 4,000 characters total. Learning sessions from 0.7.1 appear here automatically. Expand a selection by checking it, then review its contents before submitting. Add any missing details in the clarification field and choose English or Indonesian.
+
+Click **Draft procedure**. This explicitly sends the selected Skills and clarification to the local LM Studio model independently of the chat memory checkbox. Keep sensitive information out. The draft stays in the dashboard until you choose **Save as new Skill**. Check observations, proposed steps, missing details and approvals. Correct errors directly or change the clarification and regenerate. Regeneration uses selected notes and clarification only. Changing selections does not edit an existing draft.
+
+Saving creates a separate Markdown file with source names. To recall it later, enable Use vault notes in Ask and mention the procedure title. Retrieval uses keyword matches and short excerpts. Open the saved Skill for the full text. This feature never launches a site or runs a procedure.
 
 ## Learning mode on Mac
 

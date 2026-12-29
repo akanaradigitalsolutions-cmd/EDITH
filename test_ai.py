@@ -35,3 +35,36 @@ class TestLocal(unittest.TestCase):
             prompt=req.call_args.args[1]['prompt']
             self.assertNotIn('<|im_start|>test',prompt)
             self.assertTrue(prompt.endswith('</think>\n\n'))
+
+    def test_interpret_selected_only(self):
+        notes=[('Sample','Campaign review'),('Private','Unrelated confidential text')]
+        with patch('brain.records',return_value=notes) as records, patch('brain.save') as save, \
+                patch('local_ai.models',return_value=['test']), \
+                patch('local_ai.request',return_value={'choices':[{'message':{'content':'Pengamatan'}}]}) as req:
+            result=ai.interpret(dict(sources=['Sample'],language='id',model='test',correction='Read only'))
+            self.assertEqual(result,dict(answer='Pengamatan',sources=['Sample']))
+            records.assert_called_once_with('Skills')
+            save.assert_not_called()
+            messages=req.call_args.args[1]['messages']
+            self.assertIn('Bahasa Indonesia',messages[0]['content'])
+            self.assertIn('Campaign review',messages[1]['content'])
+            self.assertIn('Read only',messages[1]['content'])
+            self.assertNotIn('confidential',str(messages))
+
+    def test_bad_sources(self):
+        with patch('brain.records',return_value=[('A','a'),('B','b'*4001)]),patch('local_ai.request') as req:
+            for sources in [[],['A','A'],['B'],['../Memory'],['X']*5,None]:
+                with self.assertRaises(ValueError):
+                    ai.interpret(dict(sources=sources,model='test',language='en'))
+            req.assert_not_called()
+
+    def test_new_skill(self):
+        import tempfile,brain
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp,patch('brain.VAULT',Path(tmp)):
+            brain.init()
+            brain.save('Skills','Sample campaign')
+            original=brain.notes()[0]
+            brain.queue('remember','Skills','# SOP campaign\n\nCheck budget')
+            self.assertIn(original,brain.notes())
+            self.assertEqual(len(brain.notes()),2)

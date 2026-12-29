@@ -212,3 +212,73 @@ $('#keepSkill').onclick=async()=>{
  }catch{learnStatus.textContent='Save failed. Check the vault and try again.'}
  finally{$('#keepSkill').disabled=$('#dropSkill').disabled=draft.disabled=false}
 };
+
+// Interpret selected Skills only. A draft stays in this window until explicitly saved.
+const sourceList=$('#sources08'),procedureStatus=$('#procedureStatus');
+const procedureBody=$('#procedureBody'),procedureName=$('#procedureName');
+let procedureSources=[],draftBusy=false;
+function selectedSkills(){
+ return [...sourceList.querySelectorAll('input:checked')].map(box=>box.value);
+}
+function refreshProcedures(){
+ if(draftBusy)return;
+ const previous=selectedSkills();
+ const skills=memories.filter(n=>n.group==='Skills').sort((a,b)=>
+  Number(b.text.includes('Observed topics in order'))-Number(a.text.includes('Observed topics in order')));
+ sourceList.replaceChildren();
+ if(!skills.length)sourceList.textContent='Save a learning session to Skills first.';
+ for(const skill of skills){
+  const label=document.createElement('label'),box=document.createElement('input'),preview=document.createElement('pre');
+  box.type='checkbox';box.value=skill.name;box.checked=previous.includes(skill.name);
+  preview.textContent=skill.text;preview.hidden=!box.checked;
+  box.onchange=()=>{preview.hidden=!box.checked};
+  label.append(box,' '+skill.name,preview);sourceList.append(label);
+ }
+}
+refreshProcedures();
+function busyDraft(value){
+ draftBusy=value;
+ for(const control of document.querySelectorAll('#procedure input,#procedure button,#procedure textarea,#procedure select'))control.disabled=value;
+}
+function formattedProcedure(){
+ return ['# '+procedureName.value.trim(),procedureBody.value.trim(),'## Sources',
+  ...procedureSources.map((name,i)=>(i+1)+'. Skills/'+name)].join('\n\n');
+}
+function showProcedureSize(){
+ const length=formattedProcedure().length;
+ $('#procedureSize').textContent=length+' / 4000 characters including sources · '+procedureSources.join(' · ');
+ $('#saveProcedure').disabled=length>4000||!procedureBody.value.trim()||!procedureName.value.trim();
+}
+procedureBody.oninput=procedureName.oninput=showProcedureSize;
+$('#interpret').onclick=async()=>{
+ const sources=selectedSkills(),model=$('#model').value;
+ if(!sources.length||sources.length>4){procedureStatus.textContent='Select 1–4 saved skills.';return}
+ if(!model){procedureStatus.textContent='Reconnect LM Studio and select a local model.';return}
+ if(procedureSources.length&&!confirm('Replace the current draft if a new one is ready?'))return;
+ busyDraft(true);
+ procedureStatus.textContent='Drafting locally with '+model+'…';
+ try{
+  const result=await localCall({action:'interpret',sources,model,language:$('#procedureLanguage').value,correction:$('#correction').value.trim()});
+  procedureSources=result.sources;
+  procedureName.value='SOP · '+sources[0].replace(/ - [0-9a-f]{10}$/,'');
+  procedureBody.value=result.answer;
+  $('#procedureReview').hidden=false;
+  procedureStatus.textContent='Draft only · Nothing saved or executed.';
+  $('#procedureReview').scrollIntoView({block:'nearest'});
+ }catch(e){procedureStatus.textContent=e.message||'Check LM Studio and try again.'}
+ finally{busyDraft(false);showProcedureSize();refreshProcedures()}
+};
+function clearProcedure(message){
+ procedureBody.value=procedureName.value=$('#correction').value='';
+ procedureSources=[];$('#procedureReview').hidden=true;
+ procedureStatus.textContent=message;
+}
+$('#discardProcedure').onclick=()=>clearProcedure('Draft discarded. Original notes unchanged.');
+$('#saveProcedure').onclick=async()=>{
+ busyDraft(true);
+ try{
+  await vaultRequest('jobs',JSON.stringify({action:'remember',id:'Skills',text:formattedProcedure()}));
+  clearProcedure('New Skill saved. Original notes unchanged.');sync();
+ }catch{procedureStatus.textContent='Save failed. Your draft is still here.'}
+ finally{busyDraft(false);showProcedureSize();refreshProcedures()}
+};

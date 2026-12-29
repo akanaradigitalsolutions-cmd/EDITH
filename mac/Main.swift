@@ -46,7 +46,7 @@ final class Edith: NSObject, NSApplicationDelegate, NSWindowDelegate, WKUIDelega
         web.underPageBackgroundColor = NSColor(red:0.02,green:0.05,blue:0.09,alpha:1)
         window = NSWindow(contentRect:NSRect(x:0,y:0,width:1150,height:790),
                           styleMask:[.titled,.closable,.miniaturizable,.resizable],backing:.buffered,defer:false)
-        window.title = "EDITH 0.7.1 • Starting"
+        window.title = "EDITH 0.8 • Starting"
         window.minSize = NSSize(width:560,height:520)
         window.center()
         window.isReleasedWhenClosed = false
@@ -131,7 +131,7 @@ final class Edith: NSObject, NSApplicationDelegate, NSWindowDelegate, WKUIDelega
     }
     func webView(_ view:WKWebView, didFinish navigation:WKNavigation!) {
         learning.stop()
-        window.title="EDITH 0.7.1 • Command deck"
+        window.title="EDITH 0.8 • Command deck"
         if CommandLine.arguments.contains("--smoke-test") {
             guard Workflow.labels("Google Ads budget private@example.org") == ["Google Ads","Check budget"] else {exit(3)}
             DispatchQueue.main.asyncAfter(deadline:.now()+3) {
@@ -147,6 +147,21 @@ final class Edith: NSObject, NSApplicationDelegate, NSWindowDelegate, WKUIDelega
                 if ($('#reviewSkill').hidden || steps.length!==1 || !draft.value.includes('Check budget')) return "draft";
                 $('#dropSkill').click();
                 if (draft.value || !$('#reviewSkill').hidden) return "discard";
+                const notesBefore=memories;
+                const callBefore=localCall;
+                memories=[{group:'Skills',name:'Test',text:'Review rates'}];
+                refreshProcedures();
+                sourceList.querySelector('input').click();
+                if(!$('#model').value) $('#model').add(new Option('Test','Test'));
+                localCall=async payload=>({sources:payload.sources,answer:'Review property'});
+                await $('#interpret').onclick();
+                if ($('#procedureReview').hidden || !formattedProcedure().includes('Skills/Test') ||
+                    !formattedProcedure().includes('Review property')) return 'procedure';
+                $('#discardProcedure').click();
+                if (procedureBody.value || !$('#procedureReview').hidden) return 'discard procedure';
+                localCall=callBefore;
+                memories=notesBefore;
+                refreshProcedures();
                 await profilesPanel();
                 if (!$('#profileStatus').textContent.includes('profiles found')) return "profiles";
                 const profile=catalog.profiles[0];
@@ -157,7 +172,7 @@ final class Edith: NSObject, NSApplicationDelegate, NSWindowDelegate, WKUIDelega
                 return ready && !$('#actionDialog').open && $('#actionStatus').textContent==='Cancelled.';
                 """,arguments:[:],in:nil,in:.page) { result in
                     guard case .success(let ok) = result, ok as? Bool == true else {print(result);exit(2)}
-                    print("Native vault, learning draft, discard, profiles, preview and cancellation passed")
+                    print("Native vault, procedure draft, learning draft, discard, profiles, preview and cancellation passed")
                     NSApp.terminate(nil)
                 }
             }

@@ -113,7 +113,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(voice.speak(body['text'],body['lang']),'audio/wav')
             if self.path=='/lm':
                 try:
-                    result = dict(models=local_ai.models()) if body['action']=='models' else local_ai.ask(body)
+                    if body['action']=='models':
+                        result=dict(models=local_ai.models())
+                    elif body['action']=='interpret':
+                        result=local_ai.interpret(body)
+                    else:
+                        result=local_ai.ask(body)
                 except ValueError as exc:
                     result = dict(error=str(exc))
                 except (KeyError, TypeError, AttributeError, IndexError):
@@ -143,7 +148,7 @@ if __name__=='__main__':
             threading.Thread(target=watch_parent,daemon=True).start()
             print(url,flush=True)
         else:
-            print('EDITH 0.7.1 • Dashboard opening. Press Ctrl+C to stop.',flush=True)
+            print('EDITH 0.8 • Dashboard opening. Press Ctrl+C to stop.',flush=True)
             if not webbrowser.open(url): print('Private dashboard URL:',url)
         try: server.serve_forever()
         except KeyboardInterrupt: pass

@@ -290,7 +290,7 @@ if(desktopBridge)$('#desktop').hidden=false;
 function desktopStatus(message,busy){
  desktopBusy=busy;
  $('#result09').textContent=message;
- for(const node of [scope09,mode09,text09,$('#start09'),$('#settings09')])node.disabled=busy;
+ for(const node of [scope09,mode09,text09,$('#start09'),$('#settings09'),$('#calc09')])node.disabled=busy;
  $('#stop09').disabled=!busy;
  watch.disabled=busy||!$('#reviewSkill').hidden;
  if(!busy){text09.value='';scope09.value='practice';scope09.onchange()}
@@ -298,7 +298,7 @@ function desktopStatus(message,busy){
 scope09.onchange=()=>{
  const live=scope09.value==='live';
  $('#desktop').classList.toggle('live',live);
- $('#settings09').hidden=!live;
+ $('#settings09').hidden=$('#calc09').hidden=!live;
  $('#start09').textContent=live?'Start 7s timer':'Preview practice';
  $('#help09').textContent=live?'After starting, switch to the correct account and hover over a labelled control for 7 seconds. Verify the preview. Live actions can change data immediately.':'Try the sample campaign window. No permissions needed.';
 };
@@ -310,4 +310,10 @@ $('#start09').onclick=()=>{
  if(mode09.value==='fill'&&!text09.value.trim()){text09.focus();return}
  stopAudio();
  desktopBridge.postMessage({mode:mode09.value,scope:scope09.value,text:mode09.value==='fill'?text09.value:''});
+};
+
+$('#calc09').onclick=()=>{
+ if(watching||desktopBusy)return;
+ stopAudio();
+ desktopBridge.postMessage({mode:'calculator8'});
 };

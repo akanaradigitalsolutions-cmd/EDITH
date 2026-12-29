@@ -42,6 +42,16 @@ private final class ReviewPanel:NSPanel {
     override var canBecomeMain:Bool {false}
 }
 
+private struct DetectionError:Error {
+    let reason:String
+    init(_ reason:String){self.reason=reason}
+}
+
+private func axNode(_ value:CFTypeRef?) -> AXUIElement? {
+    guard let value,CFGetTypeID(value)==AXUIElementGetTypeID() else {return nil}
+    return (value as! AXUIElement)
+}
+
 private struct Target {
     let element:AXUIElement
     let window:AXUIElement
@@ -50,46 +60,95 @@ private struct Target {
     let role:String
     let pid:pid_t
 
-    static func read(_ point:CGPoint, typing:Bool) -> Target? {
+    static func read(_ point:CGPoint, typing:Bool) throws -> Target {
         var hit:AXUIElement?
         let system=AXUIElementCreateSystemWide()
         AXUIElementSetMessagingTimeout(system,0.6)
-        guard AXUIElementCopyElementAtPosition(system,Float(point.x),Float(point.y),&hit) == .success,
-              let node=hit else {return nil}
+        let result=AXUIElementCopyElementAtPosition(system,Float(point.x),Float(point.y),&hit)
+        guard result == .success,var node=hit else {
+            throw DetectionError("macOS could not identify the pointer target (AX \(result.rawValue)). Check Accessibility access.")
+        }
         AXUIElementSetMessagingTimeout(node,0.6)
         var pid:pid_t=0
-        guard AXUIElementGetPid(node,&pid) == .success, pid != getpid(),
-              NSWorkspace.shared.frontmostApplication?.processIdentifier==pid,
-              let role=attribute(node,kAXRoleAttribute) as? String,
-              attribute(node,kAXEnabledAttribute) as? Bool == true,
-              let w=attribute(node,kAXWindowAttribute),CFGetTypeID(w)==AXUIElementGetTypeID(),
+        guard AXUIElementGetPid(node,&pid) == .success,pid != getpid(),
+              NSWorkspace.shared.frontmostApplication?.processIdentifier==pid else {
+            throw DetectionError("Switch to the target app first. Its window must be in front.")
+        }
+        // The hit may be the text or image nested inside a pressable button.
+        if !typing {
+            for _ in 0..<3 {
+                guard let role=attribute(node,kAXRoleAttribute) as? String,
+                      ["AXStaticText","AXImage","AXGroup"].contains(role),
+                      let parent=axNode(attribute(node,kAXParentAttribute)) else {break}
+                node=parent
+            }
+        }
+        guard let window=axNode(attribute(node,kAXWindowAttribute)),
               let front=attribute(AXUIElementCreateApplication(pid),kAXFocusedWindowAttribute),
-              CFEqual(w,front) else {return nil}
-        let window=w as! AXUIElement
-        guard let title=attribute(window,kAXTitleAttribute) as? String,!title.isEmpty else {return nil}
+              CFEqual(window,front) else {throw DetectionError("Cannot verify the focused window. Try Test Calculator 8 for a direct check.")}
+        return try resolve(node,window:window,pid:pid,typing:typing)
+    }
+
+    static func resolve(_ node:AXUIElement,window:AXUIElement,pid:pid_t,typing:Bool) throws -> Target {
+        var owner:pid_t=0
+        guard AXUIElementGetPid(node,&owner) == .success,owner==pid,
+              let role=attribute(node,kAXRoleAttribute) as? String else {throw DetectionError("Cannot identify the control owner or role.")}
+        guard attribute(node,kAXEnabledAttribute) as? Bool != false else {throw DetectionError("The selected control is disabled.")}
+        let rawTitle=attribute(window,kAXTitleAttribute) as? String ?? ""
+        let isCalc=NSRunningApplication(processIdentifier:pid)?.bundleIdentifier=="com.apple.calculator"
+        let title=rawTitle.isEmpty && isCalc ? "Calculator" : rawTitle
+        guard !title.isEmpty else {throw DetectionError("Cannot verify a title for this window.")}
         if typing {
             var writable:DarwinBoolean=false
             guard role==kAXTextFieldRole || role==kAXTextAreaRole,
                   attribute(node,kAXSubroleAttribute) as? String != kAXSecureTextFieldSubrole,
                   attribute(node,kAXValueAttribute) as? String == "",
                   AXUIElementIsAttributeSettable(node,kAXValueAttribute as CFString,&writable) == .success,
-                  writable.boolValue else {return nil}
+                  writable.boolValue,attribute(node,kAXEnabledAttribute) as? Bool == true else {throw DetectionError("Choose an empty editable text field.")}
         } else {
             var actions:CFArray?
-            guard role==kAXButtonRole || role=="AXLink",
+            guard role==kAXButtonRole || role=="AXLink" else {throw DetectionError("Found \(role). Hover over a button or link.")}
+            guard attribute(node,kAXEnabledAttribute) as? Bool == true || isCalc else {throw DetectionError("Cannot verify that this control is enabled.")}
+            guard
                   AXUIElementCopyActionNames(node,&actions) == .success,
-                  (actions as? [String])?.contains(kAXPressAction)==true else {return nil}
+                  (actions as? [String])?.contains(kAXPressAction)==true else {throw DetectionError("This control does not expose a press action.")}
         }
         let names=[kAXTitleAttribute,kAXDescriptionAttribute,kAXPlaceholderValueAttribute]
         guard let label=names.compactMap({attribute(node,$0) as? String}).first(where:{!$0.isEmpty}),
-              [label,title].allSatisfy({$0.count<=140 && DesktopStep.valid($0)}) else {return nil}
+              [label,title].allSatisfy({$0.count<=140 && DesktopStep.valid($0)}) else {throw DetectionError("No readable control label or window title. Try another control.")}
         return Target(element:node,window:window,title:title,label:label,role:role,pid:pid)
     }
 
-    func step(at point:CGPoint,text:String?) -> DesktopStep {
+    static func calculatorEight(pid:pid_t) throws -> Target {
+        guard let app=NSWorkspace.shared.frontmostApplication,app.processIdentifier==pid,
+              app.bundleIdentifier=="com.apple.calculator" else {throw DetectionError("Bring Calculator to the front and keep it there during approval.")}
+        let root=AXUIElementCreateApplication(pid)
+        AXUIElementSetMessagingTimeout(root,0.6)
+        guard let window=axNode(attribute(root,kAXFocusedWindowAttribute)) else {throw DetectionError("Open a Calculator window first.")}
+        var queue=[window], matches=[AXUIElement]()
+        var index=0
+        while index<queue.count {
+            guard queue.count<=250 else {throw DetectionError("Switch Calculator to Basic mode and hide its sidebar.")}
+            let node=queue[index]
+            index+=1
+            if attribute(node,kAXIdentifierAttribute) as? String=="Eight",
+               attribute(node,kAXRoleAttribute) as? String==kAXButtonRole {
+                matches.append(node)
+            }
+            if let children=attribute(node,kAXChildrenAttribute) as? [AXUIElement] {
+                queue.append(contentsOf:children)
+            }
+        }
+        guard matches.count==1 else {throw DetectionError("Could not find one Calculator 8 key. Switch to Basic mode.")}
+        let key=try resolve(matches[0],window:window,pid:pid,typing:false)
+        guard key.label=="8" else {throw DetectionError("Calculator’s key label could not be verified.")}
+        return key
+    }
+
+    func step(at point:CGPoint?,text:String?) -> DesktopStep {
         let name=NSRunningApplication(processIdentifier:pid)?.localizedName ?? "App"
         return DesktopStep(text:text,app:name,window:title,label:label) {
-            guard AXIsProcessTrusted(),let check=Target.read(point,typing:text != nil),
+            guard AXIsProcessTrusted(),let check=try? (point.map {try Target.read($0,typing:text != nil)} ?? Target.calculatorEight(pid:pid)),
                   pid==check.pid,role==check.role,title==check.title,label==check.label,
                   CFEqual(element,check.element),CFEqual(window,check.window) else {return false}
             if let text {
@@ -142,12 +201,33 @@ final class MacControl: NSObject {
                 if seconds < -1 {self.cancel();return}
                 if seconds>0 {self.report("Hover over the control · \(seconds)s",true);return}
                 timer.invalidate()
-                guard let point=CGEvent(source:nil)?.location,
-                      let target=Target.read(point,typing:text != nil) else {
-                    self.finish("No supported target. Try a labelled button, link or empty editable field in the front window.")
-                    return
-                }
-                self.preview(target.step(at:point,text:text))
+                guard let point=CGEvent(source:nil)?.location else {self.finish("Pointer location unavailable.");return}
+                self.detect(point:point,text:text)
+            }
+        }
+    }
+
+    private func detect(point:CGPoint,text:String?) {
+        do {preview(try Target.read(point,typing:text != nil).step(at:point,text:text))}
+        catch let error as DetectionError {finish(error.reason)}
+        catch {finish("Could not inspect this control.")}
+    }
+
+    func testCalculator() {
+        guard !busy else {return}
+        guard AXIsProcessTrusted() else {finish("Enable EDITH in Accessibility settings and reopen it.");return}
+        guard let app=NSRunningApplication.runningApplications(withBundleIdentifier:"com.apple.calculator").first else {
+            finish("Open Calculator in Basic mode, then try again.");return
+        }
+        sampling=true
+        report("Finding Calculator 8…",true)
+        _=app.activate(options:[])
+        timer=Timer.scheduledTimer(withTimeInterval:0.8,repeats:false){[weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self,self.sampling else {return}
+                do {self.preview(try Target.calculatorEight(pid:app.processIdentifier).step(at:nil,text:nil))}
+                catch let error as DetectionError {self.finish(error.reason)}
+                catch {self.finish("Could not inspect Calculator.")}
             }
         }
     }

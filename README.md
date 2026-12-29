@@ -1,4 +1,4 @@
-# EDITH 0.9 • Obsidian edition
+# EDITH 0.9.1 • Obsidian edition
 
 The dashboard runs locally. The EDITH Brain folder is the only persistent application store. Knowledge, task requests, decision records and the optional Telegram cursor are ordinary Markdown. No database, model, hosted service or Obsidian plugin is required. Obsidian can remain closed.
 
@@ -7,6 +7,8 @@ The dashboard runs locally. The EDITH Brain folder is the only persistent applic
 Open **Mac controls → Desktop control · One action**. Start with **Practice window**. Select a button press or enter a sample campaign name for an empty field. Click **Preview practice**. The floating review panel expires after 30 seconds. **Approve once** updates the sample window. Try Cancel as well. Practice uses EDITH’s own controls and requires no additional permissions.
 
 For a live test, prepare a harmless labelled control in another application. Select **Live Mac window → Accessibility settings**. Only enable EDITH if you trust this local build. Accessibility is a broad macOS permission. Disable it again in System Settings → Privacy & Security → Accessibility when no longer needed. Rebuilding the locally signed app may require granting access again.
+
+For a quick test, open Calculator in Basic mode and clear the display. In EDITH choose **Live Mac window → Test Calculator 8**. EDITH brings Calculator forward and looks for its 8 button directly without a timer. Confirm that the preview shows Calculator and 8, then click **Approve once** while Calculator stays in front. If no panel appears, read the status beneath Desktop control. EDITH returns to practice after each attempt.
 
 1. Select **Live Mac window** and pick a press or a one-line fill (up to 240 UTF-16 units). Never enter credentials or sensitive data.
 2. Click **Start 7s timer**, switch to the intended window and hold the pointer over the target. EDITH checks the control under the pointer once when the countdown ends.

@@ -30,6 +30,7 @@ final class Edith: NSObject, NSApplicationDelegate, NSWindowDelegate, WKUIDelega
         if message.name=="desktop",let body=message.body as? [String:String],let mode=body["mode"] {
             if mode=="cancel" {control.cancel();return}
             guard window.isKeyWindow,!learningActive,!control.busy else {return}
+            if mode=="calculator8" {control.testCalculator();return}
             if mode=="settings" {
                 NSWorkspace.shared.open(URL(string:"x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!)
                 return
@@ -68,7 +69,7 @@ final class Edith: NSObject, NSApplicationDelegate, NSWindowDelegate, WKUIDelega
         web.underPageBackgroundColor = NSColor(red:0.02,green:0.05,blue:0.09,alpha:1)
         window = NSWindow(contentRect:NSRect(x:0,y:0,width:1150,height:790),
                           styleMask:[.titled,.closable,.miniaturizable,.resizable],backing:.buffered,defer:false)
-        window.title = "EDITH 0.9 • Starting"
+        window.title = "EDITH 0.9.1 • Starting"
         window.minSize = NSSize(width:560,height:520)
         window.center()
         window.isReleasedWhenClosed = false
@@ -163,7 +164,7 @@ final class Edith: NSObject, NSApplicationDelegate, NSWindowDelegate, WKUIDelega
     func webView(_ view:WKWebView, didFinish navigation:WKNavigation!) {
         if control.busy {control.cancel()}
         learning.stop()
-        window.title="EDITH 0.9 • Command deck"
+        window.title="EDITH 0.9.1 • Command deck"
         if CommandLine.arguments.contains("--smoke-test") {
             guard control.testPractice() else {exit(4)}
             guard Workflow.labels("Google Ads budget private@example.org") == ["Google Ads","Check budget"] else {exit(3)}
@@ -173,6 +174,13 @@ final class Edith: NSObject, NSApplicationDelegate, NSWindowDelegate, WKUIDelega
                     !$('#actionChoice').options.length || typeof MediaRecorder === 'undefined' ||
                     !navigator.mediaDevices?.getUserMedia) return "startup";
                 if ($('#desktop').hidden || $('#scope09').value!=='practice') return 'control';
+                if (!$('#calc09').hidden) return 'practice visibility';
+                scope09.value='live';scope09.onchange();
+                if ($('#calc09').hidden || !$('#calc09').onclick) return 'calculator test';
+                desktopStatus('Checking',true);
+                if (!$('#calc09').disabled) return 'busy state';
+                desktopStatus('Ready',false);
+                if (!$('#calc09').hidden) return 'practice reset';
                 if ($('#learn').hidden) return "bridge";
                 $('#taskName').value='Sample';
                 learningUpdate('watching',['Check budget']);

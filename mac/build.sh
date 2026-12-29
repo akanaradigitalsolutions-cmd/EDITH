@@ -14,7 +14,7 @@ swiftc -parse-as-library mac/Main.swift mac/Learning.swift mac/Control.swift -o 
 import plistlib,sys,pathlib
 p=pathlib.Path(sys.argv[1])/'EDITH.app/Contents/Info.plist'
 p.write_bytes(plistlib.dumps(dict(CFBundleExecutable="EDITH", CFBundleName="EDITH",
- CFBundleIdentifier="local.edith.desktop", CFBundleVersion="10",CFBundleShortVersionString="0.9",
+ CFBundleIdentifier="local.edith.desktop", CFBundleVersion="11",CFBundleShortVersionString="0.9.1",
  CFBundlePackageType="APPL", NSPrincipalClass="NSApplication", NSHighResolutionCapable=True,
  NSMicrophoneUsageDescription="EDITH uses local speech recognition when you start dictation or Hey EDITH.",
  EdithRoot=str(pathlib.Path.cwd()))))

@@ -1,6 +1,27 @@
-# EDITH 0.9.1 • Obsidian edition
+# EDITH 1.0 • Obsidian edition
 
 The dashboard runs locally. The EDITH Brain folder is the only persistent application store. Knowledge, task requests, decision records and the optional Telegram cursor are ordinary Markdown. No database, model, hosted service or Obsidian plugin is required. Obsidian can remain closed.
+
+## 1.0 · Guided Booking.com rate reports
+
+The 1.0 dashboard runs in the existing 0.9.1 Mac shell. Quit EDITH, pull this update and reopen the installed app. The title bar can still say 0.9.1. Check the **1.0 · REVIEW** badge in the dashboard. This update does not require a new signature. For this release the build script also skips a redundant default build when the checkout, shell version and Swift sources match. An explicit build destination always rebuilds.
+
+1. Choose **Mac controls → Booking.com · Rate report → Plan check**. Set your profile, hotel, stay dates and occupancy, then click **Preview**. The Blue Karma guest-rate commands below also start this workflow with **Ask**.
+2. Optionally select one saved Skill and generate a checklist using LM Studio. Review the stay and click **Approve once** within two minutes. This opens the guest page in Chrome. The checklist is guidance only.
+3. Check the property, signed-in account, dates, occupancy, taxes and rate terms in Chrome. EDITH cannot read the live tab or confirm availability. If the stay is unavailable or mismatched, discard the report. For a matching stay, enter the full stay total in whole IDR or use a tightly cropped screenshot to select a candidate amount. Verify all digits and the price basis manually.
+4. Enter room terms, confirm the verification box and click **Save to Reports**. EDITH calculates the rounded nightly average and writes a new Markdown note. The approved stay is fixed, and the report can be saved once within an hour. Unfinished reports are session-only. Queue and Telegram remain separate.
+
+## Optional GPT-6.3 Astra advice
+
+The default Ask button and procedure generation still use LM Studio. The optional cloud panel requires separate OpenAI API access and billing. Quit EDITH before starting an API session from the checkout.
+
+```sh
+./mac/astra.sh
+```
+
+Enter the API key at the hidden Terminal prompt. Keep Terminal open. No key is written to the repository or vault. Quit EDITH and launch normally to disable cloud advice. Keep API keys out of chat, screen recordings and shared files.
+
+Expand **GPT-6.3 Astra · Optional cloud advice** below local chat. Review each paid request. Only the text in that separate field goes to the Responses API, up to 1,600 characters with a 1,200 output-token cap. No automatic retry, tools, microphone, history or vault uploads. The connector uses `store=false`. OpenAI API data policies still apply. Never submit credentials, guest information or confidential business data without authorization. Model replies are displayed as plain text and cannot approve actions.
 
 ## Desktop control on Mac
 

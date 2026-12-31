@@ -1,5 +1,6 @@
 """Small fixed action catalog. No free-form paths, URLs or shell commands."""
 import hotel_lookup
+import rate_workflow
 import secrets
 import subprocess
 import sys
@@ -51,6 +52,9 @@ def preview(key, values):
     params = {}
     if key=="rates":
         params,detail=hotel_lookup.plan(values)
+        params["stay"]={k:values[k] for k in ("hotel","adults","arrival","departure")}
+        params["stay"]["profile"]=params["profile"]
+        detail+=" Verify the page and total, then save a report separately."
     elif key == "demo":
         params = {k:values[k] for k in ("base","discount","floor")}
         rate_check(params)
@@ -125,6 +129,8 @@ def handle(body):
         if sys.platform!="darwin":
             raise ValueError("Profile manager requires Mac.")
         return hotel_lookup.manage(body)
+    if action=="saveRate":
+        return rate_workflow.report(body)
     if action=="catalog":
         return dict(browserKeys=[*SITES,"chrome","rates"],options=OPTIONS,aliases=ALIASES,profiles=list(hotel_lookup.profiles()))
     if action=="parseRate":
@@ -139,4 +145,7 @@ def handle(body):
         return dict(message="Cancelled.")
     if not record or time.monotonic()>=record[0]:
         raise ValueError("Expired or already used. Preview again.")
-    return dict(message=launch(record[1],record[2]))
+    result=dict(message=launch(record[1],record[2]))
+    if record[1]=="rates":
+        result["workflow"]=rate_workflow.begin(record[2]["stay"])
+    return result

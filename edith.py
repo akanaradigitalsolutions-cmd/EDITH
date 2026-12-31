@@ -3,6 +3,7 @@ import voice
 import hotel_lookup
 import mac_actions
 import local_ai
+import astra
 import transfer, sys, subprocess, zipfile, zlib
 import os, pathlib, json, secrets, threading, time, urllib.request, webbrowser
 from datetime import datetime, timezone, timedelta
@@ -113,7 +114,11 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(voice.speak(body['text'],body['lang']),'audio/wav')
             if self.path=='/lm':
                 try:
-                    if body['action']=='models':
+                    if body['action']=='astraStatus':
+                        result=dict(enabled=astra.configured())
+                    elif body['action']=='astra':
+                        result=astra.ask(body)
+                    elif body['action']=='models':
                         result=dict(models=local_ai.models())
                     elif body['action']=='interpret':
                         result=local_ai.interpret(body)
@@ -148,7 +153,7 @@ if __name__=='__main__':
             threading.Thread(target=watch_parent,daemon=True).start()
             print(url,flush=True)
         else:
-            print('EDITH 0.9.1 • Dashboard opening. Press Ctrl+C to stop.',flush=True)
+            print('EDITH 1.0 • Dashboard opening. Press Ctrl+C to stop.',flush=True)
             if not webbrowser.open(url): print('Private dashboard URL:',url)
         try: server.serve_forever()
         except KeyboardInterrupt: pass

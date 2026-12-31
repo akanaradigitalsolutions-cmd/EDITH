@@ -13,6 +13,7 @@ function pickAction(key){
 }
 async function prepareAction(key){
  if(inFlight||activeRef)return;
+ if(key==='rates'&&currentRate){showRun();return}
  stopAudio();
  pickAction(key);
  const params={};
@@ -33,6 +34,7 @@ async function prepareAction(key){
  try{
   const plan=await actionCall({action:'preview',key,params});
   activeRef=plan.ref;
+  setupGuide(key);
   $('#actionTitle').textContent=plan.title;
   $('#actionDetail').textContent=plan.detail;
   $('#actionDialog').showModal();
@@ -48,6 +50,7 @@ async function decide(run){
  $('#previewAction').disabled=true;
  try{
   const result=await actionCall({action:run?'run':'cancel',ref});
+  if(result.workflow)beginRate(result.workflow);
   actionStatus.textContent=result.message;
   msg(result.message);
  }catch(e){actionStatus.textContent=e.message;msg(e.message)}
@@ -106,6 +109,7 @@ async function openCommand(text){
 }
 if(server)actionCall({action:'catalog'}).then(data=>{
  catalog=data;
+ $('#startRate').disabled=false;
  for(const name of data.profiles)$('#profile').add(new Option(name,name));
  for(const [k,name] of Object.entries(data.options))actionChoice.add(new Option(name,k));
  pickAction('demo');
@@ -113,13 +117,19 @@ if(server)actionCall({action:'catalog'}).then(data=>{
 }).catch(()=>actionStatus.textContent='Restart EDITH from the latest launcher.');
 
 $('#rateImage').onchange=async e=>{
- const file=e.target.files[0],out=$('#scanResult');
+ const file=e.target.files[0],out=$('#scanResult'),run=currentRate;
  if(!file)return;
  if(file.size>8000000){out.textContent='Crop the rate image below 8 MB.';return}
  out.textContent='Reading locally…';
  try{
   const {prices}=await (await vaultRequest('rate-image',file)).json();
+  if(run!==currentRate)return;
   out.textContent=prices.length?'Visible amounts, unverified · '+prices.join(' / '):'No IDR amount found. Try a clearer crop.';
+  if(run)for(const price of prices){
+   const b=document.createElement('button');b.textContent='Use '+price;
+   b.onclick=()=>{$('#stayTotal').value=price.replace(/\D/g,'');updateTotal()};
+   out.append(document.createElement('br'),b);
+  }
  }catch{out.textContent='Could not scan. Check the Mac Swift installation and the image.'}
  finally{e.target.value=''}
 };
@@ -316,4 +326,101 @@ $('#calc09').onclick=()=>{
  if(watching||desktopBusy)return;
  stopAudio();
  desktopBridge.postMessage({mode:'calculator8'});
+};
+
+// The server binds a report to the actual approved launch. Suggestions are display-only.
+let currentRate=null;
+const rateSkill=$('#rateSkill'),guideText=$('#guideText');
+function setupGuide(key){
+ $('#rateGuide').hidden=key!=='rates';
+ guideText.textContent='';
+ rateSkill.replaceChildren(new Option('No Skill selected',''));
+ $('#askGuide').disabled=true;
+ if(key!=='rates')return;
+ const skills=memories.filter(m=>m.group==='Skills');
+ const score=m=>/rate|harga|booking|tarif/i.test(m.name)?1:0;
+ for(const m of skills.sort((a,b)=>score(b)-score(a)))rateSkill.add(new Option(m.name,m.name));
+}
+rateSkill.onchange=()=>{
+ $('#askGuide').disabled=!rateSkill.value;
+ guideText.textContent=memories.find(m=>m.group==='Skills'&&m.name===rateSkill.value)?.text||'';
+};
+$('#askGuide').onclick=async()=>{
+ const ref=activeRef,source=rateSkill.value;
+ if(!ref||!source)return;
+ $('#askGuide').disabled=true;
+ guideText.textContent='Drafting locally…';
+ try{
+  const result=await localCall({action:'interpret',model:$('#model').value,sources:[source],
+    language:language.value==='id-ID'?'id':'en',correction:'Make a short read-only checklist for a Booking.com guest rate check. Check dates, occupancy, room, cancellation and tax basis. Do not propose booking or updating rates.'});
+  if(ref===activeRef&&source===rateSkill.value)guideText.textContent=result.answer;
+ }catch(e){if(ref===activeRef&&source===rateSkill.value)guideText.textContent=e.message}
+ finally{if(ref===activeRef)$('#askGuide').disabled=!rateSkill.value}
+};
+function showRun(){$('#rateRun').scrollIntoView({block:'center'});msg('Finish or discard the current rate report first.')}
+$('#startRate').onclick=()=>{
+ if(currentRate)return showRun();
+ pickAction('rates');
+ $('#profileBox').scrollIntoView({block:'center'});
+ $('#hotel').focus();
+ actionStatus.textContent='Choose a profile, enter dates and click Preview above.';
+};
+function beginRate(run){
+ currentRate=run;
+ const s=run.stay;
+ $('#rateSummary').textContent=[s.hotel,s.profile||'Chrome default',s.arrival+' → '+s.departure,s.adults+' adults · 1 room · 0 children'].join(' · ');
+ $('#scanSlot').append($('#scanBox'));
+ $('#scanResult').textContent='';
+ $('#rateEvidence').hidden=false;
+ $('#startRate').disabled=true;
+ $('#reportState').textContent=rateSkill.value?'Reference · '+rateSkill.value+'\n'+guideText.textContent:'';
+ updateTotal();$('#rateRun').scrollIntoView({block:'start'});
+}
+function updateTotal(){
+ if(!currentRate)return;
+ const {arrival,departure}=currentRate.stay;
+ const nights=(Date.parse(departure)-Date.parse(arrival))/86400000;
+ const price=$('#stayTotal').valueAsNumber;
+ $('#nightly').textContent=price>0&&$('#stayTotal').validity.valid?nights+' night(s) · IDR '+Math.round(price/nights).toLocaleString('en-US')+' per night on average':'';
+ $('#rateVerified').checked=false;
+ $('#saveRate').disabled=true;
+}
+for(const node of ['#stayTotal','#roomPlan','#taxBasis'])$(node).oninput=updateTotal;
+$('#rateVerified').onchange=()=>$('#saveRate').disabled=!$('#rateVerified').checked||!$('#nightly').textContent||!$('#roomPlan').value.trim();
+function finishRate(message){
+ currentRate=null;
+ $('#rateFields').append($('#scanBox'));$('#scanResult').textContent='';
+ $('#rateEvidence').hidden=true;
+ $('#stayTotal').value=$('#roomPlan').value='';
+ $('#taxBasis').value='unclear';$('#startRate').disabled=false;
+ $('#rateSummary').textContent='Ready for another rate check.';
+ $('#reportState').textContent=message;
+}
+$('#discardRate').onclick=()=>finishRate('Discarded. No report saved.');
+$('#saveRate').onclick=async()=>{
+ if(!currentRate||!$('#rateVerified').checked)return;
+ const controls=[...document.querySelectorAll('#rateEvidence input,#rateEvidence select,#rateEvidence button')];
+ controls.forEach(n=>n.disabled=true);
+ try{
+  const result=await actionCall({action:'saveRate',token:currentRate.token,room:$('#roomPlan').value,
+    total:$('#stayTotal').valueAsNumber,tax:$('#taxBasis').value,checked:true});
+  finishRate(result.message+'\n'+result.report);sync();
+ }catch(e){$('#reportState').textContent=e.message}
+ finally{controls.forEach(n=>n.disabled=false)}
+};
+
+if(server)localCall({action:'astraStatus'}).then(({enabled})=>{
+ $('#astraState').textContent=enabled?'Cloud API enabled · Billed separately · No tools or automatic vault access.':'Off · Optional paid API. See README for session setup. Local Ask stays available.';
+ $('#astraSend').disabled=!enabled;
+}).catch(()=>$('#astraState').textContent='Unavailable · Restart EDITH.');
+$('#astraSend').onclick=async()=>{
+ const question=$('#astraQuestion').value.trim();
+ if(!question||!confirm('Send this text to OpenAI GPT-6.3 Astra? API charges apply.\n\n'+question))return;
+ $('#astraSend').disabled=$('#astraQuestion').disabled=true;
+ $('#astraReply').textContent='Waiting for Astra…';
+ try{
+  const result=await localCall({action:'astra',confirmed:true,question});
+  $('#astraReply').textContent=result.answer+'\n\nAPI tokens · '+(result.tokens??'unknown');
+ }catch(e){$('#astraReply').textContent=e.message}
+ finally{$('#astraSend').disabled=$('#astraQuestion').disabled=false}
 };

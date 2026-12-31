@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>EDITH 0.9.1 • Command deck</title>
+<title>EDITH 1.0 • Command deck</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#050c15;color:#ebf6ff;font:15px system-ui,sans-serif;--a:#70f5f4;--b:#91a9bd;--l:#203648;background-image:radial-gradient(ellipse at 32% 34%,#09314580,transparent 53%)}main{max-width:1440px;margin:auto;padding:0 5vw 30px}header,footer,.row,form{display:flex;align-items:center;gap:14px}header{height:88px;border-bottom:1px solid var(--l)}b{letter-spacing:6px;font-size:22px}small,button,select,.label{font:12px ui-monospace,Consolas,monospace;color:var(--b);letter-spacing:1px}header small{margin-left:auto}time{font:18px monospace;color:var(--a)}.tag{border:1px solid #826535;color:#ffcb7a;background:#291f14;padding:6px 10px;border-radius:5px;font:11px monospace;letter-spacing:1px}section{display:grid;grid-template-columns:1.65fr 1fr;gap:4vw;margin:32px 0}article{text-align:center;min-width:0}figure{margin:0;position:relative;background:linear-gradient(#427d9710 1px,transparent 1px),linear-gradient(90deg,#427d9710 1px,transparent 1px);background-size:32px 32px}canvas{width:min(100%,45vh,480px);display:block;margin:auto}h1{font-weight:400;font-size:clamp(24px,3vw,38px);margin:0 0 16px;letter-spacing:-1px}h2{font-size:22px;font-weight:500;margin:0 auto 0 0}form,aside{border-radius:14px;background:#091622e6;border:1px solid var(--l);padding:22px}form{border-color:#367081;padding:9px;gap:6px}form:focus-within{border-color:var(--a)}button,select{background:#102637;border:1px solid #244355;cursor:pointer;padding:10px 12px;border-radius:7px;color:#d3e6f4;letter-spacing:0}button:hover{border-color:var(--a);color:white}button.primary{background:var(--a);color:#04202a;font-weight:bold}input{flex:1;min-width:0;background:transparent;color:white;border:0;outline:0;font:16px system-ui}#mic{color:var(--a);display:flex;padding:8px}#msg{min-height:22px;font-size:13px;color:#a5becd;margin:10px 0}.examples{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}.examples button{background:transparent}aside{min-width:0;align-self:start}.label{color:var(--a)}#queue{max-height:48vh;overflow:auto;margin:14px 0}.item{border-top:1px solid var(--l);padding:17px 0;overflow-wrap:anywhere}.item p{line-height:1.5;margin:9px 0 14px;white-space:pre-wrap}.item button{margin-right:8px}.empty{padding:45px 5px;text-align:center;color:var(--b);font-size:14px}summary{cursor:pointer;color:var(--b);padding:13px 0}details{border-top:1px solid var(--l)}footer{border-top:1px solid var(--l);padding:19px 0;flex-wrap:wrap}footer small:last-child{margin-left:auto}#status{color:var(--a)}.row{flex-wrap:wrap}#number{font:18px monospace;color:var(--a)}#tg{color:var(--b);line-height:1.6;font-size:14px}
 @media(max-width:840px){section{grid-template-columns:1fr}canvas{width:min(70vw,280px)}header{height:68px;gap:8px}header small{display:none}time{margin-left:auto;font-size:14px}b{font-size:17px}footer small:last-child{margin:0}aside{padding:15px}form{padding:6px}}
@@ -43,8 +43,15 @@
 #desktop select,#text09{width:100%;padding:9px;color:white;border:1px solid #315062;border-radius:8px;background:#050f1c;margin-bottom:8px}
 #desktop button{font-size:13px}#desktop.live{border-color:#ffc66d}#desktop.live summary{color:#ffc66d}
 #result09{color:var(--a);margin-bottom:0}
+#rateRun,#astraBox{border:1px solid #347979;background:#081c27;border-radius:12px;margin:14px 0;padding:15px}
+#rateRun p,#astraBox p,#rateGuide{font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+#rateRun input:not([type=checkbox]),#rateRun select,#astraBox textarea,#rateGuide select{display:block;width:100%;padding:9px;margin:6px 0 12px;background:#050f1c;color:white;border:1px solid #315062;border-radius:8px}
+#rateRun pre,#astraReply,#guideText{white-space:pre-wrap;font:14px/1.5 system-ui;overflow-wrap:anywhere;max-height:240px;overflow:auto}
+#rateSummary,#reportState,#astraBox summary,#guideTitle{color:var(--a)}
+#rateRun button,#rateGuide button,#astraBox button{font-size:13px}
+#actionDialog{max-height:90vh;overflow:auto}
 </style>
-<main><header><svg width="36" height="40" viewBox="0 0 40 40" fill="none" stroke="#70f5f4" stroke-width="3"><path d="M19 2 36 12V28L19 38 3 28V12Z M28 13H13V27H28M13 20H24"/></svg><b>EDITH</b><span class="tag">0.9.1 · REVIEW</span><small id="status"></small><time></time></header>
+<main><header><svg width="36" height="40" viewBox="0 0 40 40" fill="none" stroke="#70f5f4" stroke-width="3"><path d="M19 2 36 12V28L19 38 3 28V12Z M28 13H13V27H28M13 20H24"/></svg><b>EDITH</b><span class="tag">1.0 · REVIEW</span><small id="status"></small><time></time></header>
 <section><article><figure><canvas width="850" height="850" aria-hidden="true"></canvas></figure>
 <h1 id="headline">What’s the assignment?</h1>
 <form><button type="button" id="mic" aria-label="Dictate command" title="Dictate command"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10a7 7 0 0014 0M12 17v5M8 22h8"/></svg></button><input maxlength="500" autocomplete="off" placeholder="Ask or queue…" aria-label="Command" required><select aria-label="Voice language"><option value="en-US">EN</option><option value="id-ID">ID</option></select><button type="button" id="ask">Ask</button><button class="primary">Queue ↑</button></form>
@@ -55,9 +62,28 @@
 <div class="row"><span class="label">LM STUDIO</span><select id="model" aria-label="Local model"></select><button id="connect">Reconnect</button></div>
 <div id="lmState" role="status">Checking local server…</div>
 <div class="row"><label><input type="checkbox" checked id="useVault"> Use vault notes</label><button id="recall">What do you know about me?</button><button id="clearChat">Clear chat</button></div>
-<div id="chat" aria-live="polite"></div></div></article>
+<div id="chat" aria-live="polite"></div></div>
+<details id="astraBox"><summary>GPT-6.3 Astra · Optional cloud advice</summary>
+<p id="astraState">Off by default · Requires separate API billing.</p>
+<label>Only this text goes to OpenAI. Omit credentials and guest details.
+<textarea id="astraQuestion" rows="4" maxlength="1600" placeholder="Ask a marketing or strategy question…"></textarea></label>
+<button id="astraSend" disabled>Review paid request</button>
+<pre role="status" id="astraReply"></pre></details></article>
 <div><aside id="macControls">
 <div class="row"><h2>Mac controls</h2><span class="label">APPROVAL REQUIRED</span></div>
+<div id="rateRun">
+<div class="row"><strong>Booking.com · Rate report</strong><button id="startRate" disabled>Plan check</button></div>
+<p id="rateSummary">1 · Review stay and Skill → 2 · Open guest rates → 3 · Verify and save</p>
+<div id="rateEvidence" hidden>
+<p>Compare the page with the stay above. Enter the full stay total or use a cropped screenshot. Check any detected amount against the page.</p>
+<div id="scanSlot"></div>
+<label>Room and rate terms<input id="roomPlan" maxlength="140" placeholder="Room type, breakfast, cancellation"></label>
+<label>Whole stay total · IDR<input type="number" id="stayTotal" min="1" max="1000000000000" step="1"></label>
+<label>Taxes<select id="taxBasis"><option value="unclear">Unclear</option><option value="included">Included</option><option value="excluded">Excluded</option></select></label>
+<p id="nightly"></p>
+<label><input id="rateVerified" type="checkbox"> I checked the property, profile, dates, occupancy and price on Booking.com.</label>
+<p class="row"><button class="primary" id="saveRate" disabled>Save to Reports</button><button id="discardRate">Discard</button></p></div>
+<pre id="reportState" role="status"></pre></div>
 <details id="desktop" hidden open>
 <summary>Desktop control · One action</summary>
 <p id="help09">Try the sample campaign window. No permissions needed.</p>
@@ -107,7 +133,7 @@
 <label>Adults · 1 room<input id="adults" type="number" min="1" max="8" value="2" required></label>
 <label>Check-in<input id="arrival" type="date" required></label>
 <label>Check-out<input id="departure" type="date" required></label>
-<details class="wide"><summary>Read prices from a screenshot</summary>
+<details class="wide" id="scanBox"><summary>Read prices from a screenshot</summary>
 <p>Choose a cropped picture of the room rate. Processing stays on this Mac. Check guest count and crossed-out prices manually.</p>
 <input type="file" id="rateImage" accept="image/png,image/jpeg">
 <p id="scanResult" role="status"></p></details></div>
@@ -122,6 +148,12 @@
 <dialog id="actionDialog" aria-labelledby="actionTitle">
 <span class="label">ONE-TIME ACTION · VALID FOR 2 MINUTES</span>
 <h2 id="actionTitle"></h2><p id="actionDetail"></p>
+<div id="rateGuide" hidden>
+<div id="guideTitle">Optional · Review a saved Skill</div>
+<select id="rateSkill" aria-label="Rate check skill"></select>
+<button id="askGuide" disabled>Make checklist with local AI</button>
+<pre id="guideText"></pre>
+<p>Approval opens the guest page only. You verify the result before saving.</p></div>
 <div class="row"><button id="decline" autofocus>Cancel</button><button id="approveAction" class="primary">Approve once</button></div></dialog>
 <aside id="brain"><div class="row"><h2>◇ EDITH Brain</h2><span id="count" class="label"></span></div>
 <p id="health" role="status">Connecting to vault…</p>

@@ -6,6 +6,15 @@ dest="${1:-$HOME/Applications}/EDITH.app"
 if [ -e "$dest" ] && [ "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$dest/Contents/Info.plist")" != 'local.edith.desktop' ]; then
  echo 'Another EDITH app exists here.'; exit 1
 fi
+# Dashboard-only updates can reuse the installed native shell and its Accessibility grant.
+if [ -z "${1:-}" ] && [ -x "$dest/Contents/MacOS/EDITH" ] &&
+   [ "$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$dest/Contents/Info.plist")" = "0.9.1" ] &&
+   [ "$(/usr/libexec/PlistBuddy -c 'Print EdithRoot' "$dest/Contents/Info.plist")" = "$PWD" ] &&
+   git diff --quiet 5952091 -- 'mac/*.swift' &&
+   codesign --verify --strict "$dest"; then
+ echo "Reusing EDITH 0.9.1 Mac shell for the updated dashboard."
+ exit 0
+fi
 build=$(mktemp -d)
 trap 'rm -rf "$build"' EXIT
 mkdir -p "$build/EDITH.app/Contents/MacOS"

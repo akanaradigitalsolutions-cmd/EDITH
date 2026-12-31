@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>EDITH 1.0 • Command deck</title>
+<title>EDITH 1.1 • Command deck</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#050c15;color:#ebf6ff;font:15px system-ui,sans-serif;--a:#70f5f4;--b:#91a9bd;--l:#203648;background-image:radial-gradient(ellipse at 32% 34%,#09314580,transparent 53%)}main{max-width:1440px;margin:auto;padding:0 5vw 30px}header,footer,.row,form{display:flex;align-items:center;gap:14px}header{height:88px;border-bottom:1px solid var(--l)}b{letter-spacing:6px;font-size:22px}small,button,select,.label{font:12px ui-monospace,Consolas,monospace;color:var(--b);letter-spacing:1px}header small{margin-left:auto}time{font:18px monospace;color:var(--a)}.tag{border:1px solid #826535;color:#ffcb7a;background:#291f14;padding:6px 10px;border-radius:5px;font:11px monospace;letter-spacing:1px}section{display:grid;grid-template-columns:1.65fr 1fr;gap:4vw;margin:32px 0}article{text-align:center;min-width:0}figure{margin:0;position:relative;background:linear-gradient(#427d9710 1px,transparent 1px),linear-gradient(90deg,#427d9710 1px,transparent 1px);background-size:32px 32px}canvas{width:min(100%,45vh,480px);display:block;margin:auto}h1{font-weight:400;font-size:clamp(24px,3vw,38px);margin:0 0 16px;letter-spacing:-1px}h2{font-size:22px;font-weight:500;margin:0 auto 0 0}form,aside{border-radius:14px;background:#091622e6;border:1px solid var(--l);padding:22px}form{border-color:#367081;padding:9px;gap:6px}form:focus-within{border-color:var(--a)}button,select{background:#102637;border:1px solid #244355;cursor:pointer;padding:10px 12px;border-radius:7px;color:#d3e6f4;letter-spacing:0}button:hover{border-color:var(--a);color:white}button.primary{background:var(--a);color:#04202a;font-weight:bold}input{flex:1;min-width:0;background:transparent;color:white;border:0;outline:0;font:16px system-ui}#mic{color:var(--a);display:flex;padding:8px}#msg{min-height:22px;font-size:13px;color:#a5becd;margin:10px 0}.examples{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}.examples button{background:transparent}aside{min-width:0;align-self:start}.label{color:var(--a)}#queue{max-height:48vh;overflow:auto;margin:14px 0}.item{border-top:1px solid var(--l);padding:17px 0;overflow-wrap:anywhere}.item p{line-height:1.5;margin:9px 0 14px;white-space:pre-wrap}.item button{margin-right:8px}.empty{padding:45px 5px;text-align:center;color:var(--b);font-size:14px}summary{cursor:pointer;color:var(--b);padding:13px 0}details{border-top:1px solid var(--l)}footer{border-top:1px solid var(--l);padding:19px 0;flex-wrap:wrap}footer small:last-child{margin-left:auto}#status{color:var(--a)}.row{flex-wrap:wrap}#number{font:18px monospace;color:var(--a)}#tg{color:var(--b);line-height:1.6;font-size:14px}
 @media(max-width:840px){section{grid-template-columns:1fr}canvas{width:min(70vw,280px)}header{height:68px;gap:8px}header small{display:none}time{margin-left:auto;font-size:14px}b{font-size:17px}footer small:last-child{margin:0}aside{padding:15px}form{padding:6px}}
@@ -50,8 +50,17 @@
 #rateSummary,#reportState,#astraBox summary,#guideTitle{color:var(--a)}
 #rateRun button,#rateGuide button,#astraBox button{font-size:13px}
 #actionDialog{max-height:90vh;overflow:auto}
+#planBox{background:#081c27;border:1px solid #347979;border-radius:12px;padding:16px;margin-top:16px;text-align:left}
+#planBox summary{font-weight:600;cursor:pointer;color:var(--a)}
+#planBox .row{flex-wrap:wrap;gap:8px;margin:10px 0}
+#planBox p,#planBox label,#planBox button{font-size:14px;line-height:1.45}
+#planBox select,#planText{display:block;width:100%;background:#050f1c;color:white;padding:10px;margin:8px 0;border:1px solid #315062;border-radius:8px}
+#planReply{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.55 system-ui}
+#planState,#planReason{color:var(--a)}
+#planLogin{background:white;color:#121212;border-radius:22px}
+#planWelcome{background:#081c27;color:white;border:1px solid #347979;border-radius:12px;max-width:360px}
 </style>
-<main><header><svg width="36" height="40" viewBox="0 0 40 40" fill="none" stroke="#70f5f4" stroke-width="3"><path d="M19 2 36 12V28L19 38 3 28V12Z M28 13H13V27H28M13 20H24"/></svg><b>EDITH</b><span class="tag">1.0 · REVIEW</span><small id="status"></small><time></time></header>
+<main><header><svg width="36" height="40" viewBox="0 0 40 40" fill="none" stroke="#70f5f4" stroke-width="3"><path d="M19 2 36 12V28L19 38 3 28V12Z M28 13H13V27H28M13 20H24"/></svg><b>EDITH</b><span class="tag">1.1 · REVIEW</span><small id="status"></small><time></time></header>
 <section><article><figure><canvas width="850" height="850" aria-hidden="true"></canvas></figure>
 <h1 id="headline">What’s the assignment?</h1>
 <form><button type="button" id="mic" aria-label="Dictate command" title="Dictate command"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10a7 7 0 0014 0M12 17v5M8 22h8"/></svg></button><input maxlength="500" autocomplete="off" placeholder="Ask or queue…" aria-label="Command" required><select aria-label="Voice language"><option value="en-US">EN</option><option value="id-ID">ID</option></select><button type="button" id="ask">Ask</button><button class="primary">Queue ↑</button></form>
@@ -63,6 +72,23 @@
 <div id="lmState" role="status">Checking local server…</div>
 <div class="row"><label><input type="checkbox" checked id="useVault"> Use vault notes</label><button id="recall">What do you know about me?</button><button id="clearChat">Clear chat</button></div>
 <div id="chat" aria-live="polite"></div></div>
+<details id="planBox" open>
+<summary>ChatGPT assistance · Local first</summary>
+<p>Ask starts with LM Studio. Review each handoff before using your ChatGPT plan or available credits.</p>
+<label><input id="suggestPlan" type="checkbox" checked> Suggest help with difficult questions</label>
+<div class="row"><button id="planLogin">Continue with ChatGPT</button><button id="cancelLogin" hidden>Cancel sign-in</button><button id="usagePlan">Manage usage</button></div>
+<div id="planAccounts" hidden>
+<select aria-label="ChatGPT account" id="accountPlan"></select>
+<div class="row"><button id="planReconnect">Reconnect</button><button id="planLogout">Sign out</button><button id="reloadPlan">Refresh models</button></div>
+<select id="modelPlan" aria-label="ChatGPT plan model"></select></div>
+<p id="planState" role="status">Checking saved connections…</p>
+<p id="planReason"></p>
+<label>Only this text goes to ChatGPT. Remove guest details and secrets.
+<textarea id="planText" maxlength="2400" rows="4" placeholder="Ask for a second opinion…"></textarea></label>
+<div class="row"><button class="primary" id="planSend" disabled>Review &amp; send</button><button id="planClear">Clear</button></div>
+<pre id="planReply"></pre><button hidden id="planNote">Draft note in EDITH Brain</button>
+</details>
+<dialog id="planWelcome"><h3>ChatGPT plan connected</h3><p>Approved requests use your plan or available credits. Manage limits in ChatGPT settings.</p><button id="planGotIt">Got it</button></dialog>
 <details id="astraBox"><summary>GPT-6.3 Astra · Optional cloud advice</summary>
 <p id="astraState">Off by default · Requires separate API billing.</p>
 <label>Only this text goes to OpenAI. Omit credentials and guest details.
@@ -254,7 +280,7 @@ $('#ask').onclick=async()=>{
  const question=field.value.trim(),model=$('#model').value;
  if(!question||listening)return msg('Enter your question or finish dictation first.');
  if(await openCommand(question))return;
- if(!model){msg('Select a model in the LM Studio panel below.');return connect()}
+ if(!model){offerPlan(question,'',true);msg('Select a model in the LM Studio panel below.');return connect()}
  stopAudio(true);
  if(wakeSession)stopVoice.disabled=false;
  const audioId=generation,lang=language.value;
@@ -278,7 +304,8 @@ $('#ask').onclick=async()=>{
  $('#chat').prepend(entry);$('#chat').scrollTop=0;
  if(field.value.trim()===question)field.value='';
  lmState('Local reply · session only');msg('Reply below. Nothing queued.');$('#lm').scrollIntoView({block:'nearest'});
- }catch(e){lmState(e.message);msg('No answer received. Check LM Studio below.')}
+ offerPlan(question,data.answer,false,entry,data.needsHelp);
+ }catch(e){lmState(e.message);msg('No answer received. Check LM Studio below.');offerPlan(question,'',true)}
  finally{controls.forEach(c=>c.disabled=false)}
 };
 if(server)connect();
@@ -321,4 +348,4 @@ if(memory){if($('#note').value.trim())return msg('Save your existing memory draf
 if(!e.submitter)return $('#ask').click();
 sync('add','',t)};
 field.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&!/^(remember|ingat)[ :,]/i.test(field.value.trim())){e.preventDefault();$('#ask').click()}});
-</script><script src="/voice-ui.js"></script><script src="/wake.js"></script><script src="/actions.js"></script></html>
+</script><script src="/voice-ui.js"></script><script src="/wake.js"></script><script src="/actions.js"></script><script src="/plan.js"></script></html>

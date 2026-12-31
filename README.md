@@ -1,10 +1,28 @@
-# EDITH 1.0 • Obsidian edition
+# EDITH 1.1 • Obsidian edition
 
-The dashboard runs locally. The EDITH Brain folder is the only persistent application store. Knowledge, task requests, decision records and the optional Telegram cursor are ordinary Markdown. No database, model, hosted service or Obsidian plugin is required. Obsidian can remain closed.
+The dashboard runs locally. EDITH Brain stores your business notes. Optional account credentials and Chrome profile links stay separate. Knowledge, task requests, decision records and the optional Telegram cursor are ordinary Markdown. No database, model, hosted service or Obsidian plugin is required. Obsidian can remain closed.
 
-## 1.0 · Guided Booking.com rate reports
+## 1.1 · Ask locally, review a ChatGPT handoff
 
-The 1.0 dashboard runs in the existing 0.9.1 Mac shell. Quit EDITH, pull this update and reopen the installed app. The title bar can still say 0.9.1. Check the **1.0 · REVIEW** badge in the dashboard. This update does not require a new signature. For this release the build script also skips a redundant default build when the checkout, shell version and Swift sources match. An explicit build destination always rebuilds.
+For Mac installs with the 0.9.1 native shell, quit EDITH and run the following from the checkout. The Python dependency is needed once per machine.
+
+```sh
+git pull --ff-only
+uv pip install --python .venv-voice/bin/python 'PyJWT[crypto]>=2.12,<3'
+open "$HOME/Applications/EDITH.app"
+```
+
+1. In **ChatGPT assistance · Local first**, click **Continue with ChatGPT**. Use your system browser to review the OpenAI account, workspace and plan permission. Return to EDITH and choose an available model. The account catalog determines which models are available. A ChatGPT subscription alone does not guarantee a particular model or access.
+2. **Ask** still uses LM Studio. EDITH suggests a second opinion when the model flags uncertainty, is unavailable, or the question matches common strategy and revenue terms. The suggestion is heuristic and may miss errors. Disable suggestions for this window with the checkbox. Use **Ask ChatGPT for help** on a local answer at any time.
+3. The editor starts with the question only. Add the relevant figures or a sanitized summary if needed. Remove guest data, credentials and private details. **Review & send** shows the exact text, model and account. Only confirmation sends the text to ChatGPT. A previous draft is preserved. There is no automatic upload of notes, voice, screenshots or history. This flow does not read existing ChatGPT conversations.
+4. Cloud advice cannot run actions. **Draft note in EDITH Brain** copies the question and response into an editable note, limited to 4,000 characters. Check it before clicking Remember. Clear the editor separately from local chat.
+5. Eligible requests use your plan or available credits. Use **Manage usage** to review limits. A window's completed request and token counts are estimates of activity, not your remaining allowance. There is no automatic fallback to the separate paid Astra API. Limit errors require a manual retry.
+
+The implementation follows [Sign in with ChatGPT for local apps](https://developers.openai.com/siwc/token-sharing-open-source). The app accepts authorization on a temporary loopback port for three minutes. It stores account registrations and renewable tokens in an owner-only local file at `~/Library/Application Support/EDITH/ChatGPT/accounts.json` outside the checkout. This file is not encrypted by EDITH. Do not share it or copy it to the vault. **Sign out** clears the selected account's local tokens and attempts remote revocation. The account label and registration stay available for reconnecting. Manage access in ChatGPT Settings to disconnect remotely.
+
+## Guided Booking.com rate reports
+
+The 1.1 dashboard runs in the existing 0.9.1 Mac shell. Quit EDITH, pull this update and reopen the installed app. The title bar can still say 0.9.1. Check the **1.1 · REVIEW** badge in the dashboard. This update does not require a new signature. For this release the build script also skips a redundant default build when the checkout, shell version and Swift sources match. An explicit build destination always rebuilds.
 
 1. Choose **Mac controls → Booking.com · Rate report → Plan check**. Set your profile, hotel, stay dates and occupancy, then click **Preview**. The Blue Karma guest-rate commands below also start this workflow with **Ask**.
 2. Optionally select one saved Skill and generate a checklist using LM Studio. Review the stay and click **Approve once** within two minutes. This opens the guest page in Chrome. The checklist is guidance only.

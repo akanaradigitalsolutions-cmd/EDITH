@@ -4,6 +4,7 @@ import hotel_lookup
 import mac_actions
 import local_ai
 import astra
+import chatgpt_plan
 import transfer, sys, subprocess, zipfile, zlib
 import os, pathlib, json, secrets, threading, time, urllib.request, webbrowser
 from datetime import datetime, timezone, timedelta
@@ -72,7 +73,7 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
     def do_GET(self):
-        if self.path in ('/actions.js','/voice-ui.js','/wake-meter.js','/wake.js') and self.headers.get('Host')==host:
+        if self.path in ('/plan.js','/actions.js','/voice-ui.js','/wake-meter.js','/wake.js') and self.headers.get('Host')==host:
             return self.send((ROOT/self.path[1:]).read_bytes(),'text/javascript; charset=utf-8')
         if self.path!='/' or self.headers.get('Host')!=host: return self.send_error(404)
         self.send((ROOT/'EDITH.html').read_bytes(),'text/html; charset=utf-8')
@@ -114,7 +115,14 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(voice.speak(body['text'],body['lang']),'audio/wav')
             if self.path=='/lm':
                 try:
-                    if body['action']=='astraStatus':
+                    if body['action'].startswith('plan'):
+                        try:
+                            result=chatgpt_plan.handle(body)
+                        except chatgpt_plan.Problem as exc:
+                            result=dict(error=str(exc))
+                        except Exception:
+                            result=dict(error="ChatGPT connection failed. Check usage before retrying.")
+                    elif body['action']=='astraStatus':
                         result=dict(enabled=astra.configured())
                     elif body['action']=='astra':
                         result=astra.ask(body)
@@ -153,7 +161,7 @@ if __name__=='__main__':
             threading.Thread(target=watch_parent,daemon=True).start()
             print(url,flush=True)
         else:
-            print('EDITH 1.0 • Dashboard opening. Press Ctrl+C to stop.',flush=True)
+            print('EDITH 1.1 • Dashboard opening. Press Ctrl+C to stop.',flush=True)
             if not webbrowser.open(url): print('Private dashboard URL:',url)
         try: server.serve_forever()
         except KeyboardInterrupt: pass

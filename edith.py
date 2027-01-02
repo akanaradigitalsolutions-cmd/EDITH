@@ -73,7 +73,7 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
     def do_GET(self):
-        if self.path in ('/plan.js','/actions.js','/voice-ui.js','/wake-meter.js','/wake.js') and self.headers.get('Host')==host:
+        if self.path in ('/tasks.js','/plan.js','/actions.js','/voice-ui.js','/wake-meter.js','/wake.js') and self.headers.get('Host')==host:
             return self.send((ROOT/self.path[1:]).read_bytes(),'text/javascript; charset=utf-8')
         if self.path!='/' or self.headers.get('Host')!=host: return self.send_error(404)
         self.send((ROOT/'EDITH.html').read_bytes(),'text/html; charset=utf-8')
@@ -161,7 +161,7 @@ if __name__=='__main__':
             threading.Thread(target=watch_parent,daemon=True).start()
             print(url,flush=True)
         else:
-            print('EDITH 1.1 • Dashboard opening. Press Ctrl+C to stop.',flush=True)
+            print('EDITH 1.2 • Dashboard opening. Press Ctrl+C to stop.',flush=True)
             if not webbrowser.open(url): print('Private dashboard URL:',url)
         try: server.serve_forever()
         except KeyboardInterrupt: pass

@@ -2,9 +2,13 @@
 const planText=$('#planText'),planState=$('#planState'),planReply=$('#planReply');
 const planAccount=$('#accountPlan'),planModel=$('#modelPlan'),planSend=$('#planSend');
 let planBusy=false,waitingLogin=false,planCount=0,planTokens=0,planResult='';
-function offerPlan(question,answer,failed,entry,needsHelp=false){
+function suggestHelp(question,answer,needsHelp=false){
  const hard=/strateg(y|i)|revenue|forecast|profitab|attribution|pendapatan|proyeksi|complex|kompleks|roas|optim(is|iz)|analys(is|e)|analisis/i.test(question);
  const unsure=needsHelp||/not sure|cannot |can't |don't know|insufficient|unable to|need more|tidak (tahu|yakin|bisa|cukup)|kurang informasi/i.test(answer);
+ return unsure?'Local answer may be incomplete.':hard?'Consider a second opinion.':'';
+}
+function offerPlan(question,answer,failed,entry,needsHelp=false){
+ const reason=failed?'Local answer unavailable.':suggestHelp(question,answer,needsHelp);
  function stage(){
   if(planBusy)return;
   if(planText.value.trim()&&planText.value.trim()!==question&&!confirm('Replace the question in the ChatGPT editor?'))return;
@@ -17,12 +21,12 @@ function offerPlan(question,answer,failed,entry,needsHelp=false){
   const button=document.createElement('button');
   button.textContent='Ask ChatGPT for help';button.onclick=stage;entry.append(button);
  }
- if(!$('#suggestPlan').checked||(!hard&&!unsure&&!failed)||planBusy)return;
+ if(!$('#suggestPlan').checked||!reason||planBusy)return;
  if(planText.value.trim()&&planText.value.trim()!==question){
   msg('ChatGPT help available. Your current draft is unchanged.');return;
  }
  stage();
- $('#planReason').textContent=(failed?'Local answer unavailable.':unsure?'Local answer may be incomplete.':'Consider a second opinion.')+' Review before sending.';
+ $('#planReason').textContent=reason+' Review before sending.';
 }
 function planLock(busy){
  planBusy=busy;

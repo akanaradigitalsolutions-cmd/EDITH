@@ -47,7 +47,10 @@ def retrieve(question):
 
 def ask(body):
     question = body["question"].strip()
-    if not 1 <= len(question) <= 500:
+    review = body.get("action") == "reviewTask"
+    if review and not 1 <= len(question) <= 2400:
+        raise ValueError("Review must fit in 2,400 characters.")
+    if not review and not 1 <= len(question) <= 500:
         raise ValueError("Enter a question of up to 500 characters.")
     if not LOCK.acquire(blocking=False):
         raise ValueError("Wait for the previous reply.")

@@ -21,6 +21,20 @@ class TestLocal(unittest.TestCase):
             self.assertEqual(result,dict(answer='Answer',sources=[]))
             self.assertNotIn('tools',req.call_args.args[1])
 
+    def test_review_budget(self):
+        with patch.object(ai, "models", return_value=["test"]), patch.object(
+            ai, "complete", return_value="Check attribution [NEEDS_HELP]"
+        ), patch.object(ai, "retrieve") as retrieve:
+            body = dict(model="test", question="x"*2400, memory=False)
+            with self.assertRaises(ValueError):
+                ai.ask(body)
+            body["action"] = "reviewTask"
+            self.assertTrue(ai.ask(body)["needsHelp"])
+            retrieve.assert_not_called()
+            body["question"] += "x"
+            with self.assertRaises(ValueError):
+                ai.ask(body)
+
     def test_unknown_model(self):
         with patch('local_ai.request',return_value={'data':[]}):
             with self.assertRaises(ValueError): ai.ask(dict(question='Q',model='unknown'))

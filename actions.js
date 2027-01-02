@@ -11,13 +11,18 @@ function pickAction(key){
  $('#rateFields').hidden=key!=='rates';
  $('#demoFields').hidden=key!=='demo';
 }
-async function prepareAction(key){
+async function prepareAction(key,explicitProfile){
  if(inFlight||activeRef)return;
  if(key==='rates'&&currentRate){showRun();return}
  stopAudio();
- pickAction(key);
  const params={};
- if(!$('#profileBox').hidden)params.profile=$('#profile').value;
+ if(explicitProfile!==undefined){
+  if(!explicitProfile||!catalog?.profiles.includes(explicitProfile))return;
+  params.profile=explicitProfile;
+ }else{
+  pickAction(key);
+  if(!$('#profileBox').hidden)params.profile=$('#profile').value;
+ }
  if(key==='rates'){
   for(const node of document.querySelectorAll('#rateFields input:not([type=file]),#rateFields select')){
    if(!node.reportValidity())return;

@@ -1,6 +1,18 @@
-# EDITH 1.1 • Obsidian edition
+# EDITH 1.2 • Obsidian edition
 
 The dashboard runs locally. EDITH Brain stores your business notes. Optional account credentials and Chrome profile links stay separate. Knowledge, task requests, decision records and the optional Telegram cursor are ordinary Markdown. No database, model, hosted service or Obsidian plugin is required. Obsidian can remain closed.
+
+## 1.2 · Guided campaign and strategy reviews
+
+With 1.1 already installed, quit EDITH with Command-Q, run `git pull --ff-only` from the EDITH checkout and reopen `~/Applications/EDITH.app`. The dashboard badge should read **1.2 · REVIEW**. The native shell stays at 0.9.1.
+
+1. Type or dictate “Review Google Ads performance for profile Example” or “Tinjau Meta Ads untuk profil Example”. Click **Plan task** under the command bar. Use your linked business name at the end. For an unknown name, choose a profile explicitly. Questions about both platforms or neither open a strategy worksheet without a launch option.
+2. Optionally preview and approve opening the site. Verify the signed-in account, period, currency and attribution in Chrome. Enter spend, attributed revenue and conversions manually. Use 0 only for a known zero. ROAS divides revenue by spend and cost per conversion divides spend by conversions. A zero denominator shows N/A. EDITH cannot read the live page, confirm your account or change campaigns in this workflow.
+3. Check any relevant Skills, Lessons or Strategy excerpts. Matches use keywords across the vault and can belong to another business. Confirm the inputs, then **Draft report**. Calculations and drafting work offline. **Analyze locally** asks LM Studio for suggestions.
+4. **Prepare ChatGPT request** copies the original assignment, figures, facts and checked excerpts into the separate editor. Remove sensitive information including profile names in the assignment. Later edits to the worksheet do not update this copy. Only **Review & send** followed by confirmation sends a question. Copy any advice you accept into the report yourself.
+5. Edit and **Save to Reports**. Optionally save a correction to Lessons for future matching. Unsaved work lasts only in the current window.
+
+For an isolated Chrome check, run `.venv-voice/bin/python -B check_review.py` with Playwright and Chrome installed. It uses a temporary vault and simulates model calls and business launches.
 
 ## 1.1 · Ask locally, review a ChatGPT handoff
 
@@ -22,7 +34,7 @@ The implementation follows [Sign in with ChatGPT for local apps](https://develop
 
 ## Guided Booking.com rate reports
 
-The 1.1 dashboard runs in the existing 0.9.1 Mac shell. Quit EDITH, pull this update and reopen the installed app. The title bar can still say 0.9.1. Check the **1.1 · REVIEW** badge in the dashboard. This update does not require a new signature. For this release the build script also skips a redundant default build when the checkout, shell version and Swift sources match. An explicit build destination always rebuilds.
+The 1.2 dashboard runs in the existing 0.9.1 Mac shell. Quit EDITH, pull this update and reopen the installed app. The title bar can still say 0.9.1. Check the **1.2 · REVIEW** badge in the dashboard. This update does not require a new signature. For this release the build script also skips a redundant default build when the checkout, shell version and Swift sources match. An explicit build destination always rebuilds.
 
 1. Choose **Mac controls → Booking.com · Rate report → Plan check**. Set your profile, hotel, stay dates and occupancy, then click **Preview**. The Blue Karma guest-rate commands below also start this workflow with **Ask**.
 2. Optionally select one saved Skill and generate a checklist using LM Studio. Review the stay and click **Approve once** within two minutes. This opens the guest page in Chrome. The checklist is guidance only.

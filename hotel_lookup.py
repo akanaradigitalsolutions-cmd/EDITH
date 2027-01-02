@@ -37,19 +37,34 @@ def profiles():
     return {k:v for k,v in mappings().items() if k.strip() and available(v)}
 
 
+def discover_profiles(saved):
+    # Chrome's metadata can be incomplete even when the file is readable.
+    try:
+        cache=json.loads((CHROME/"Local State").read_text(encoding="utf8"))["profile"]["info_cache"]
+    except (OSError,ValueError,KeyError,TypeError):
+        cache={}
+    if not isinstance(cache,dict):
+        cache={}
+    candidates={"Default",*cache}
+    candidates.update(d for d in saved.values() if isinstance(d,str))
+    try:
+        candidates.update(p.name for p in CHROME.iterdir())
+    except OSError:
+        pass  # Direct checks can still work when enumeration is restricted.
+    choices={}
+    for directory in sorted(candidates):
+        if not available(directory):
+            continue
+        info=cache.get(directory)
+        name=info.get("name") if isinstance(info,dict) else None
+        choices[directory]=name if isinstance(name,str) and name.strip() else directory
+    return choices
+
+
 def manage(body):
     with PROFILE_LOCK:
-        state=CHROME/"Local State"
-        try:
-            cache=json.loads(state.read_text(encoding="utf8"))["profile"]["info_cache"]
-        except (OSError,ValueError,KeyError,TypeError):
-            # Some Macs restrict Chrome metadata. Use only standard folder IDs.
-            try:
-                cache={p.name:{} for p in CHROME.iterdir() if available(p.name)}
-            except OSError:
-                cache={d:{} for d in mappings().values() if available(d)}
-        choices={d:info.get("name") or d for d,info in cache.items() if available(d)}
         saved=mappings()
+        choices=discover_profiles(saved)
         if body["action"]!="inspectProfiles":
             name=body["name"]
             if body["action"]=="addProfile":
@@ -78,7 +93,7 @@ def manage(body):
                 os.replace(tmp,MAPPING)
             finally:
                 tmp.unlink(missing_ok=True)
-        return dict(choices=choices,links=saved,profiles=list(profiles()))
+        return dict(choices=choices,links=saved,profiles=list(profiles()),chromeRoot=str(CHROME))
 
 
 def parse(command):

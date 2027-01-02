@@ -12,9 +12,15 @@ def check():
     brain.init()
     brain.save("Skills", "Meta Ads\nCheck weekly spend")
     brain.save("Memory", "Private unrelated details")
+    chrome=brain.VAULT/"Chrome"
+    for folder in ("Profile 2","Default"):
+        (chrome/folder).mkdir(parents=True)
+        (chrome/folder/"Preferences").touch()
+    links=brain.VAULT/"links.json"
+    links.write_text('{"Example":"Profile 2"}')
     with (
         edith.ThreadingHTTPServer(("127.0.0.1", 0), edith.Handler) as server,
-        patch.object(hotel_lookup, "profiles", return_value={"Example": "Profile 2"}),
+        patch.multiple(hotel_lookup, CHROME=chrome, MAPPING=links),
         patch.object(mac_actions, "launch", return_value="Mock launch") as launch,
         patch.object(chatgpt_plan, "handle", return_value=dict(accounts=[], active="")) as cloud,
         patch.object(local_ai, "models", return_value=["local"]),
@@ -70,6 +76,24 @@ def check():
         page.fill("form input", "Review Google Ads profile Unknown")
         page.click("#startReview")
         page.click("#reviewOpen")
+        launch.assert_called_once()
+        page.click("#reviewManage")
+        expect(page.locator("#profileStatus")).to_contain_text("2 profiles found")
+        page.fill("#folderID", str(chrome/"Profile 2"))
+        expect(page.locator("#detected")).to_have_value("Profile 2")
+        page.fill("#folderID", "/somewhere/else/Default")
+        expect(page.locator("#detected")).to_have_value("")
+        page.click("#useDefault")
+        expect(page.locator("#detected")).to_have_value("Default")
+        page.fill("#businessName", "New Hotel")
+        page.click("#linkProfile")
+        expect(page.locator("#profileStatus")).to_contain_text("Linked New Hotel")
+        assert hotel_lookup.mappings()=={"Example":"Profile 2","New Hotel":"Default"}
+        expect(page.locator("#reviewProfile")).to_have_value("")
+        page.select_option("#reviewProfile", "New Hotel")
+        page.click("#reviewOpen")
+        expect(page.locator("#actionDetail")).to_contain_text("New Hotel")
+        page.click("#decline")
         launch.assert_called_once()
         page.fill("form input", "Analyze revenue strategy")
         page.click("#startReview")

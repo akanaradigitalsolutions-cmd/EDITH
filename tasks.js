@@ -29,6 +29,19 @@
    refs.append(label);
   }
  }
+ $('#reviewManage').onclick=()=>{
+  $('#business').open=true;
+  $('#business').scrollIntoView({block:'center'});
+ };
+ window.addEventListener('profilesUpdated',()=>{
+  if(box.hidden||inputs.disabled||!site)return;
+  const previous=profile.value;
+  profile.replaceChildren(new Option('Choose a linked profile',''));
+  for(const name of catalog.profiles)profile.add(new Option(name,name));
+  if(catalog.profiles.includes(previous))profile.value=previous;
+  else if(previous)verified.checked=false;
+  if(!profile.value)status('Choose the correct linked business profile.');
+ });
  $('#startReview').onclick=()=>{
   if(busyReview)return;
   const command=field.value.trim();
@@ -59,7 +72,7 @@
   references();
   totals();
   step(1,'Check sources');
-  status(site&&!profile.value?'Choose the correct business or link it in Business profiles and restart this review.':'');
+  status(site&&!profile.value?'Choose the correct business or use Manage profiles to link it.':'');
   box.scrollIntoView({block:'nearest'});
  };
  $('#reviewOpen').onclick=async()=>{

@@ -41,3 +41,17 @@ class BusinessProfiles(unittest.TestCase):
         (h.CHROME/'Local State').unlink()
         self.assertRaises(ValueError,h.manage,dict(self.link,manual=True,directory='Profile 4'))
         self.assertIn('Test Hotel',h.manage(dict(self.link,manual=True))['profiles'])
+
+    def test_partial_cache(self):
+        for folder in ('Default','Profile 19','Guest Profile'):
+            (h.CHROME/folder).mkdir()
+            (h.CHROME/folder/'Preferences').touch()
+        result=h.manage(dict(action='inspectProfiles'))
+        self.assertEqual(result['choices'],{'Default':'Default','Profile 3':'Test','Profile 19':'Profile 19'})
+
+    def test_restricted_enumeration(self):
+        (h.CHROME/'Default').mkdir()
+        (h.CHROME/'Default'/'Preferences').touch()
+        (h.CHROME/'Local State').write_text('{}')
+        with patch.object(Path,'iterdir',side_effect=PermissionError):
+            self.assertEqual(h.discover_profiles({}),{'Default':'Default'})

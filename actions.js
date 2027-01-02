@@ -139,14 +139,27 @@ $('#rateImage').onchange=async e=>{
  finally{e.target.value=''}
 };
 
-let managing=false;
+let managing=false,chromeRoot='';
+const pathInput=$('#folderID'),profilePicker=$('#detected');
+function matchProfile(){
+ const path=pathInput.value.trim().replace(/^Profile Path:\s*/i,'').replace(/\/$/,'');
+ const folder=chromeRoot&&path.startsWith(chromeRoot+'/')?path.slice(chromeRoot.length+1):path;
+ const valid=/^(Default|Profile [0-9]+)$/.test(folder);
+ if(path)profilePicker.value=valid?folder:'';
+ const option=profilePicker.selectedOptions[0];
+ const directory=path?(valid?folder:''):profilePicker.value;
+ $('#profileMatch').textContent=directory?(option?.value?'Selected · '+option.text:'Check on link · '+directory):
+  path?'Paste the Chrome Profile Path from this Mac or enter Default or Profile 3.':'';
+ return directory;
+}
 async function profilesPanel(body={action:'inspectProfiles'}){
  if(managing||!catalog)return;
  managing=true;
  const status=$('#profileStatus'), picker=$('#detected'), select=$('#profile');
  try{
   const data=await actionCall(body);
-  const previous=select.value;
+  const previous=select.value,chosen=picker.value;
+  chromeRoot=data.chromeRoot;
   catalog.profiles=data.profiles;
   select.replaceChildren(new Option('Let Chrome choose',''));
   for(const name of data.profiles)select.add(new Option(name,name));
@@ -157,8 +170,10 @@ async function profilesPanel(body={action:'inspectProfiles'}){
    const option=new Option(name===directory?directory:name+' · '+directory,directory);
    option.dataset.display=name;picker.add(option);
   }
-  picker.add(new Option('Enter folder from chrome://version…','manual'));
-  $('#folderID').hidden=true;
+  if(body.action==='addProfile')pathInput.value='';
+  else if(Object.hasOwn(data.choices,chosen))picker.value=chosen;
+  matchProfile();
+  window.dispatchEvent(new Event('profilesUpdated'));
   $('#links').replaceChildren();
   for(const [name,directory] of Object.entries(data.links)){
    const row=document.createElement('div'),remove=document.createElement('button');
@@ -167,20 +182,31 @@ async function profilesPanel(body={action:'inspectProfiles'}){
    remove.onclick=()=>{if(confirm('Remove the EDITH link for '+name+'? Chrome stays unchanged.'))profilesPanel({action:'removeProfile',name,directory})};
    row.append(remove);$('#links').append(row);
   }
-  status.textContent=(picker.options.length-2)+' profiles found · '+data.profiles.length+' active links';
+  status.textContent=body.action==='addProfile'?'Linked '+body.name+' → '+body.directory:
+   (picker.options.length-1)+' profiles found · '+data.profiles.length+' active links';
  }catch(e){status.textContent=e.message}
  finally{managing=false}
 }
 $('#business').ontoggle=()=>{if($('#business').open)profilesPanel()};
 $('#scanProfiles').onclick=()=>profilesPanel();
-$('#detected').onchange=()=>$('#folderID').hidden=$('#detected').value!=='manual';
+profilePicker.onchange=()=>{pathInput.value='';matchProfile()};
+pathInput.oninput=()=>{
+ profilePicker.value='';
+ matchProfile();
+};
+$('#useDefault').onclick=()=>{
+ pathInput.value='Default';
+ matchProfile();
+ $('#businessName').focus();
+};
 $('#linkProfile').onclick=()=>{
- const picker=$('#detected'),name=$('#businessName').value.trim();
- if(!name||!picker.value){$('#profileStatus').textContent='Choose a profile and enter a business name.';return}
- const option=picker.selectedOptions[0],manual=picker.value==='manual';
- const directory=manual?$('#folderID').value.trim():picker.value;
- if(manual&&!/^(Default|Profile [0-9]+)$/.test(directory)){$('#profileStatus').textContent='Enter Default or Profile followed by a space and number.';return}
- if(confirm('Link '+name+' to '+(manual?directory:option.text)+' on this Mac?'))profilesPanel({action:'addProfile',name,directory,manual,display:option.dataset.display});
+ if(managing)return;
+ const name=$('#businessName').value.trim(),directory=matchProfile();
+ if(!directory||!name){$('#profileStatus').textContent='Choose a profile and enter a business name.';return}
+ const option=profilePicker.selectedOptions[0],manual=!option?.value;
+ if(confirm('Link '+name+' to '+(manual?directory:option.text)+' on this Mac?')){
+  profilesPanel({action:'addProfile',name,directory,manual,display:option?.dataset.display});
+ }
 };
 
 const bridge=window.webkit?.messageHandlers?.learning;
